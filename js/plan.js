@@ -206,7 +206,7 @@ export function habitudeHTML(a) {
     <p class="habitude__legende"><span class="hb-k hb-k--auj"></span> aujourd’hui${courbe.length ? ` <span class="hb-k hb-k--habit"></span> d’habitude ${typeJour === 'w' ? 'le week-end' : 'en semaine'}` : ''}${avecSR ? ' <span style="white-space:nowrap"><span class="hb-k hb-k--sr"></span> Single Rider</span>' : ''}</p>
     ${phrases.length ? `<p class="habitude__texte">${phrases.join(' ')}</p>` : ''}
     ${phraseSR ? `<p class="habitude__texte">${phraseSR}${phraseGain ? ' ' + phraseGain : ''}</p>` : ''}
-    <p class="plan-note">Relevés du Carnet toutes les 5 min (source ThemeParks.wiki)${h.days ? ` · ${h.days} jour${h.days > 1 ? 's' : ''} d’historique` : ''} · survole ou touche la courbe pour le détail.</p>`;
+    <p class="plan-note">Relevés du Carnet toutes les 5 min (source ThemeParks.wiki)${h.days ? ` · ${h.days} jour${h.days > 1 ? 's' : ''} d’historique` : ''} · survole ou touche la courbe pour le détail${a.disney ? ` · <a href="/archives#${esc2(a.disney)}">📚 toutes les journées archivées</a>` : ''}.</p>`;
 }
 const esc2 = escH;
 
