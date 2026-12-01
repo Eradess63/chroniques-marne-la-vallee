@@ -160,12 +160,15 @@ export function habitudeHTML(a) {
   const srTrace = srPts.length > 1 ? `<path class="hb-sr" d="${courbeDouce(srPts)}"/>` : srCourbe.length > 1 ? `<path class="hb-sr hb-sr--habit" d="${courbeDouce(srCourbe.map((c) => [x(c.slot * 30 + 15), y(c.wait)]))}"/>` : '';
   const habit = courbe.length > 1 ? `<path class="hb-habit" d="${courbeDouce(courbe.map((c) => [x(c.slot * 30 + 15), y(c.wait)]))}"/>` : '';
   const maint = nowMin >= debut && nowMin <= fin ? `<line class="hb-now" x1="${x(nowMin)}" x2="${x(nowMin)}" y1="${PT}" y2="${y(0)}"/>` : '';
-  // Données du détail au survol : [minute, réel, habitude] tous les quarts d'heure.
+  // Données du détail au survol : [minute, réel, habitude, Single Rider, SR habituel ?] tous les quarts d'heure.
+  const proche = (l, m) => l.reduce((best, j) => (Math.abs(j[0] - m) <= 8 && (!best || Math.abs(j[0] - m) < Math.abs(best[0] - m)) ? j : best), null);
   const det = [];
   for (let m = Math.ceil(debut / 15) * 15; m <= fin; m += 15) {
-    const r = jour.reduce((best, j) => (Math.abs(j[0] - m) <= 8 && (!best || Math.abs(j[0] - m) < Math.abs(best[0] - m)) ? j : best), null);
-    const c = courbe.find((k) => k.slot === Math.floor(m / 30));
-    if (r || c) det.push([m, r ? r[1] : null, c ? c.wait : null]);
+    const r = proche(jour, m), sr = proche(srJour, m);
+    const c = courbe.find((k) => k.slot === Math.floor(m / 30)), cs = srCourbe.find((k) => k.slot === Math.floor(m / 30));
+    // Le Single Rider relevé ce jour-là, sinon son habitude (courbe bleue en pointillés).
+    const vsr = sr ? sr[1] : !srJour.length && cs ? cs.wait : null;
+    if (r || c || vsr != null) det.push([m, r ? r[1] : null, c ? c.wait : null, vsr, vsr != null && !sr ? 1 : 0]);
   }
   const maJournee = courbe.filter((c) => c.slot * 30 + 30 <= DEPART + 15);
   const plusCalme = (l) => (l.length ? l.reduce((m, c) => (c.wait < m.wait ? c : m)) : null);
@@ -227,7 +230,7 @@ export function bindHabitude() {
     cur.setAttribute('x1', px); cur.setAttribute('x2', px); cur.setAttribute('visibility', 'visible');
     const bulle = svg.closest('#fiche-habitude')?.querySelector('.habitude__bulle');
     if (!bulle) return;
-    bulle.innerHTML = `<b>${hhmm(d[0])}</b>${d[1] != null ? `<span><i class="hb-k hb-k--auj"></i>Relevé : <strong>${d[1]} min</strong></span>` : ''}${d[2] != null ? `<span><i class="hb-k hb-k--habit"></i>D’habitude : ${d[2]} min</span>` : ''}`;
+    bulle.innerHTML = `<b>${hhmm(d[0])}</b>${d[1] != null ? `<span><i class="hb-k hb-k--auj"></i>Relevé : <strong>${d[1]} min</strong></span>` : ''}${d[2] != null ? `<span><i class="hb-k hb-k--habit"></i>D’habitude : ${d[2]} min</span>` : ''}${d[3] != null ? `<span><i class="hb-k hb-k--sr"></i>Single Rider : <strong>${d[3]} min</strong>${d[4] ? ' d’habitude' : ''}</span>` : ''}`;
   };
   document.addEventListener('pointermove', montrer);
   document.addEventListener('pointerdown', montrer);
