@@ -38,7 +38,8 @@ const SORT_OPTIONS = [
   { id: 'sr', label: 'SR · Single Rider' }
 ];
 
-/* Envies : composer sa journée selon l'humeur. */
+/* Envies : composer sa journée selon l'humeur (plusieurs à la fois). */
+const envies = (f) => (f.envie === 'all' ? [] : String(f.envie).split(',').filter(Boolean));
 const ENVIE_OPTIONS = [
   { id: 'all', label: 'Toutes' },
   { id: 'abri', label: '☂️ À l’abri' },
@@ -82,11 +83,14 @@ function matches(a) {
   const kind = statusOf(a).kind;
   if (f.state === 'open' && kind !== 'open') return false;
   if (f.state === 'closed' && kind !== 'closed' && kind !== 'refurb') return false;
-  if (f.envie === 'abri' && !COUVERTES.has(a.disney)) return false;
-  if (f.envie === 'sensations' && !estSensations(a)) return false;
-  if (f.envie === 'scenique' && !estScenique(a)) return false;
-  if (f.envie === 'attente') { const st = statusOf(a); if (st.kind !== 'open' || st.wait == null || st.wait > 10) return false; }
-  if (f.envie === 'sr' && a.fiche?.services?.singleRider !== true) return false;
+  // Envies à choix multiple : les genres (sensations, scéniques) s'additionnent,
+  // les conditions (à l'abri, peu d'attente, Single Rider) s'appliquent toutes.
+  const env = envies(f);
+  const genres = env.filter((e) => e === 'sensations' || e === 'scenique');
+  if (genres.length && !genres.some((g) => (g === 'sensations' ? estSensations(a) : estScenique(a)))) return false;
+  if (env.includes('abri') && !COUVERTES.has(a.disney)) return false;
+  if (env.includes('attente')) { const st = statusOf(a); if (st.kind !== 'open' || st.wait == null || st.wait > 10) return false; }
+  if (env.includes('sr') && a.fiche?.services?.singleRider !== true) return false;
   if (f.parcours === 'epingles' && !estEpingle(a.id)) return false;
   if (f.parcours === 'reste' && (!estEpingle(a.id) || estFait(a.id))) return false;
   if (f.q && !fold(a.name).includes(fold(f.q)) && !fold(a.tagline).includes(fold(f.q))) return false;
@@ -139,9 +143,9 @@ function renderFilters() {
   $('#filter-land').innerHTML = chip('land', 'all', 'Tous', f.land === 'all') + lands.map((l) => chip('land', l, l, f.land === l)).join('');
   $('#filter-state').innerHTML = STATE_OPTIONS.map((o) => chip('state', o.id, o.label, f.state === o.id, 'seg__btn')).join('');
   $('#filter-sort').innerHTML = SORT_OPTIONS.map((o) => chip('sort', o.id, o.label, f.sort === o.id, 'seg__btn')).join('');
-  $('#filter-envie').innerHTML = ENVIE_OPTIONS.map((o) => chip('envie', o.id, o.label, f.envie === o.id, 'seg__btn')).join('');
+  $('#filter-envie').innerHTML = ENVIE_OPTIONS.map((o) => chip('envie', o.id, o.label, o.id === 'all' ? f.envie === 'all' : envies(f).includes(o.id), 'seg__btn')).join('');
   const noteEnvie = $('#note-envie');
-  if (noteEnvie) { noteEnvie.hidden = f.envie !== 'attente'; noteEnvie.textContent = 'Attente en direct de 10 min ou moins.'; }
+  if (noteEnvie) { noteEnvie.hidden = !envies(f).includes('attente'); noteEnvie.textContent = 'Attente en direct de 10 min ou moins.'; }
   $('#filter-parcours').innerHTML = PARCOURS_OPTIONS.map((o) => chip('parcours', o.id, o.label, f.parcours === o.id, 'seg__btn')).join('');
   renderBilan();
 }
@@ -685,7 +689,13 @@ function bindEvents() {
     const t = e.target;
     const chipEl = t.closest('[data-group]');
     if (chipEl) {
-      state.filters[chipEl.dataset.group] = chipEl.dataset.id;
+      const { group, id } = chipEl.dataset;
+      if (group === 'envie' && id !== 'all') {
+        // Ajoute ou retire cette envie ; aucune → « Toutes ».
+        const l = envies(state.filters), i = l.indexOf(id);
+        if (i >= 0) l.splice(i, 1); else l.push(id);
+        state.filters.envie = l.length ? ENVIE_OPTIONS.map((o) => o.id).filter((k) => l.includes(k)).join(',') : 'all';
+      } else state.filters[group] = id;
       renderFilters();
       renderGrid();
       return;
