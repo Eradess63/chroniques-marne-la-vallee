@@ -155,3 +155,9 @@ _encyclo = [{'id': a['id'], 'nom': a['name'], 'parc': a['park'], 'land': a['land
              'ouverture': ((a.get('fiche') or {}).get('opening') or {}).get('label') or '', 'secrets': a.get('secrets') or []} for a in _attr]
 (root / 'dist' / 'encyclo.json').write_text(_json.dumps(_encyclo, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print('encyclo', len(_encyclo))
+
+# « Le livre du retour » du Carnet : histoire, synopsis et secrets de chaque attraction.
+_livre = [{'id': a['id'], 'nom': a['name'], 'parc': a['park'], 'land': a['land'], 'accroche': a.get('tagline') or '',
+           'histoire': a.get('history') or '', 'synopsis': a.get('synopsis') or '', 'secrets': a.get('secrets') or []} for a in _attr]
+(root / 'dist' / 'livre.json').write_text(_json.dumps(_livre, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+print('livre', len(_livre))
