@@ -787,3 +787,27 @@ body.vue-fiche .hero { display: none; }
 .plutot b { display: block; margin-bottom: 4px; color: #f2c94c; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
 .plutot a { display: block; padding: 3px 0; color: inherit; text-decoration: none; }
 .plutot a small { opacity: .7; }
+
+/* ---------- Couleur de chaque land (liseré des cartes) ---------- */
+[data-land*="Main Street"] { --land: #c4544a; }
+[data-land*="Frontier"] { --land: #c98a35; }
+[data-land*="Adventureland"] { --land: #4c9a5c; }
+[data-land*="Fantasy"] { --land: #d98fac; }
+[data-land*="Discovery"] { --land: #c27443; }
+[data-land*="Avengers"] { --land: #cf4b45; }
+[data-land*="Pixar"] { --land: #5a98d6; }
+[data-land*="Frozen"], [data-land*="Reine des Neiges"] { --land: #93c8e2; }
+[data-land*="Adventure Way"] { --land: #d1ad55; }
+[data-land*="Premiere"], [data-land*="Production"], [data-land*="Toon"] { --land: #9a80c0; }
+.card[data-land] .card__body { box-shadow: inset 0 3px 0 var(--land, transparent); }
+.card[data-land] .card__park::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--land, transparent); vertical-align: 1px; }
+
+/* ---------- Lettrine enluminée : la première lettre de l'histoire ---------- */
+.prose p:first-child::first-letter {
+  float: left; margin: 5px 12px 0 0; padding: 9px 10px 7px;
+  font-family: var(--font-display); font-weight: 900; font-size: 3.1rem; line-height: .78;
+  color: #f5dc9a; text-shadow: 0 1px 0 #5a3a12, 0 0 10px rgba(231,194,116,.35);
+  background: radial-gradient(circle at 30% 25%, #2f6b70, #123238 72%);
+  border: 2px solid var(--laiton); border-radius: 4px;
+  box-shadow: inset 0 0 0 3px #123238, inset 0 0 0 4px rgba(215,184,116,.45), 0 2px 5px rgba(0,0,0,.45);
+}

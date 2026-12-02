@@ -1,4 +1,4 @@
-(function(){const G={DATA_URL:"data/attractions.json",API:"https://api.themeparks.wiki/v1",PARKS:{dlp:"dae968d5-630d-4719-8b06-3d107e944401",daw:"ca888437-ebb4-4d50-aed2-d227f7096968"},TIMEOUT_MS:12e3,REFRESH_MS:3e5,LIVE_ENABLED:!0},Pt=i=>(i||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),St="chroniques-dernier-releve";async function Pe(i){const t=new AbortController,e=setTimeout(()=>t.abort(),G.TIMEOUT_MS);try{const o=await fetch(i,{signal:t.signal,headers:{Accept:"application/json"}});if(!o.ok)throw new Error("HTTP "+o.status);return await o.json()}finally{clearTimeout(e)}}function Zt(){try{const i=localStorage.getItem(St);return i?JSON.parse(i):null}catch{return null}}function Se(i,t){try{const e=Zt()||{parks:{}};e.parks[i]=t,e.releve=new Date().toISOString(),localStorage.setItem(St,JSON.stringify(e))}catch{}}function Ze(i,t){const e=t.map(Pt),o=i.map(l=>({e:l,n:Pt(l.name)})).sort((l,n)=>Number(l.n.includes("single rider"))-Number(n.n.includes("single rider")));return o.find(l=>e.includes(l.n))?.e||o.find(l=>e.some(n=>l.n.startsWith(n)))?.e||o.find(l=>e.some(n=>l.n.includes(n)||n.includes(l.n)))?.e||null}function qe(i){switch(i){case"OPERATING":return"open";case"REFURBISHMENT":return"refurb";case"DOWN":return"down";case"CLOSED":return"closed";default:return"unknown"}}function Te(i){const t=i.queue||{},e=t.STANDBY?.waitTime,o=t.PAID_RETURN_TIME;return{kind:qe(i.status),wait:typeof e=="number"?e:null,singleRider:typeof t.SINGLE_RIDER?.waitTime=="number"?t.SINGLE_RIDER.waitTime:null,premier:o&&o.state==="AVAILABLE"?{prix:o.price?.formatted||null,debut:o.returnStart||null,fin:o.returnEnd||null}:null,updated:i.lastUpdated||null,source:"live"}}async function Re(i,t){const e=new Map,o=[];let l=0,n=[],r="ThemeParks.wiki";if(G.LIVE_ENABLED===!1)return{entries:e,mode:"unavailable",via:"",age:null,failures:o};(await Promise.allSettled(i.map(a=>Pe(`${G.API}/entity/${G.PARKS[a.id]}/live`)))).forEach((a,f)=>{const w=i[f];let u=null;if(a.status==="fulfilled"&&Array.isArray(a.value?.liveData))u=a.value.liveData,Se(w.id,u);else{const m=Zt();if(Array.isArray(m?.parks?.[w.id]))u=m.parks[w.id],m.releve&&n.push(m.releve),r="cache";else{o.push(`${w.name} — ${a.reason?.message||"pas de réponse"}`);return}}l++,t.filter(m=>m.park===w.id).forEach(m=>{const b=Ze(u,m.queueTimes?.aliases||[m.name]);b&&e.set(m.id,Te(b))})});const d=l===0?"unavailable":l<i.length?"partial":"live";return{entries:e,mode:d,via:r,age:n.length?n.sort()[0]:null,failures:o}}const U={mesa:{a:"#2A1A22",b:"#5A2A28",accent:"#C4552F"},manor:{a:"#101D2B",b:"#27384E",accent:"#7E6CA8"},rocket:{a:"#0A1E2E",b:"#15455E",accent:"#3E97B5"},tower:{a:"#1A1A24",b:"#3B3547",accent:"#9B7BA6"},kitchen:{a:"#2B1D14",b:"#5C3A1F",accent:"#D08A33"},frost:{a:"#0D2430",b:"#1E5464",accent:"#6FB7C4"},locomotive:{a:"#1E1410",b:"#4A3326",accent:"#A8552C"},tram:{a:"#1C2418",b:"#3F5638",accent:"#6E8C4A"},riverboat:{a:"#122630",b:"#2F5F6B",accent:"#4E8FA0"},keelboat:{a:"#1A2218",b:"#3C4E33",accent:"#7A8F4C"},fort:{a:"#241A12",b:"#56402C",accent:"#996437"},launch:{a:"#0A1020",b:"#1E2A55",accent:"#C0392B"},globe:{a:"#101C2E",b:"#1E3A5F",accent:"#4A7FB5"},clocktower:{a:"#101826",b:"#2A3A52",accent:"#6B82A8"},bigtop:{a:"#2A1218",b:"#5E2430",accent:"#C0453F"},marionette:{a:"#241A10",b:"#4E3A20",accent:"#9C7338"},apple:{a:"#1C1012",b:"#4A1A20",accent:"#B8292F"},teacup:{a:"#152420",b:"#2E4A3E",accent:"#6FA88C"},carousel:{a:"#201428",b:"#443058",accent:"#8C6BA8"},pocketwatch:{a:"#1A2018",b:"#36442E",accent:"#7A8F4C"},dragon:{a:"#1E1410",b:"#48281C",accent:"#9E4A2C"},cottage:{a:"#14201A",b:"#2E4634",accent:"#6B9460"},circustrain:{a:"#221628",b:"#4A2E4E",accent:"#A05890"},marquee:{a:"#201A10",b:"#463A1E",accent:"#9E8438"},concert:{a:"#161C2E",b:"#303E62",accent:"#6E82BE"},crown:{a:"#1C1424",b:"#3E2C4E",accent:"#8A6CA0"},spaceport:{a:"#0E1626",b:"#24344E",accent:"#5C7FA8"},target:{a:"#1A1020",b:"#3E2040",accent:"#A8407A"},orrery:{a:"#161020",b:"#342A4E",accent:"#7E6BB0"},roadster:{a:"#101C1E",b:"#24423E",accent:"#4E8A72"},porthole:{a:"#08181E",b:"#163840",accent:"#2E7686"},beacon:{a:"#101428",b:"#2A2E56",accent:"#6670B8"},playground:{a:"#201A10",b:"#44361E",accent:"#90723A"},chest:{a:"#1E1206",b:"#452A10",accent:"#9C6A22"},temple:{a:"#1C1610",b:"#3E3020",accent:"#8A6B38"},treehouse:{a:"#121C10",b:"#2A4020",accent:"#5E8A3A"},galleon:{a:"#0E1A22",b:"#1E3A48",accent:"#44788E"},anchor:{a:"#101E24",b:"#204048",accent:"#3E8292"},isle:{a:"#14200E",b:"#2E4420",accent:"#6A9038"},lamp:{a:"#1E1408",b:"#48300E",accent:"#B07A1E"},shell:{a:"#0A1C22",b:"#17434C",accent:"#2E8A86"},controller:{a:"#201408",b:"#4C3010",accent:"#C4761A"},parachute:{a:"#14200E",b:"#2C4420",accent:"#6E9440"},spring:{a:"#1E1810",b:"#443624",accent:"#A8842E"},route66:{a:"#241408",b:"#523214",accent:"#C06A24"},cone:{a:"#201006",b:"#4E2610",accent:"#D4662A"},carpet:{a:"#1A1026",b:"#3C2454",accent:"#8A5CB8"},satellite:{a:"#0C1424",b:"#1E2C4E",accent:"#4A74B0"},zoetrope:{a:"#1C1408",b:"#423014",accent:"#A87C28"},lantern:{a:"#201406",b:"#4A2E0C",accent:"#D4941E"},web:{a:"#1A0C14",b:"#3E1828",accent:"#A8304E"},webshooter:{a:"#101A26",b:"#223C54",accent:"#3E7EA8"}},pt={poster:{gold:"#E6C77E",rule:"#C8993F",ink:"#EDE0C4",rays:.14,grid:0},night:{gold:"#F0DCA6",rule:"#C8993F",ink:"#F2E8D2",rays:.05,grid:0,dim:.55},blueprint:{gold:"#C6D8CE",rule:"#9AB0A4",ink:"#E6EFE8",rays:0,grid:.18,mono:"#16201C"},ticket:{gold:"#E6C77E",rule:"#C8993F",ink:"#EDE0C4",rays:.1,grid:0,stub:!0}},qt={a:"#0B2025",b:"#10262D"},Tt=(i,t,e)=>{const o=(l,n)=>parseInt(l.slice(1+n*2,3+n*2),16);return"#"+[0,1,2].map(l=>Math.round(o(i,l)*(1-e)+o(t,l)*e).toString(16).padStart(2,"0")).join("")};for(const i of Object.keys(U))U[i]={a:Tt(U[i].a,qt.a,.42),b:Tt(U[i].b,qt.b,.3),accent:U[i].accent};const gt=i=>String(i).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),$=(i,t,e,o)=>`<path d="M${i} ${t-e}L${i+e} ${t}L${i} ${t+e}L${i-e} ${t}Z" fill="${o}"/>`;function g(i,t,e,o,l,n){let r="";for(let s=0;s<o;s++){const d=-Math.PI+s*Math.PI/o,a=d+Math.PI/(o*2.1);r+=`<path d="M${i} ${t}L${(i+Math.cos(d)*e).toFixed(1)} ${(t+Math.sin(d)*e).toFixed(1)}L${(i+Math.cos(a)*e).toFixed(1)} ${(t+Math.sin(a)*e).toFixed(1)}Z" fill="${l}" opacity="${n}"/>`}return r}function B(i,t,e,o,l,n){let r=`M${i-e/2} ${t}`;for(let s=0;s<l;s++){const d=e/2-s*e/(2*l),a=t-(s+1)*o/l;r+=`L${i-d} ${a+o/l}L${i-d+e/(2.6*l)} ${a+o/l}`}r+=`L${i} ${t-o}`;for(let s=l-1;s>=0;s--){const d=e/2-s*e/(2*l),a=t-(s+1)*o/l;r+=`L${i+d-e/(2.6*l)} ${a+o/l}L${i+d} ${a+o/l}`}return`<path d="${r}Z" fill="${n}"/>`}const Rt={mesa:(i,t)=>`
+(function(){const G={DATA_URL:"data/attractions.json",API:"https://api.themeparks.wiki/v1",PARKS:{dlp:"dae968d5-630d-4719-8b06-3d107e944401",daw:"ca888437-ebb4-4d50-aed2-d227f7096968"},TIMEOUT_MS:12e3,REFRESH_MS:3e5,LIVE_ENABLED:!0},Pt=i=>(i||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(),St="chroniques-dernier-releve";async function Pe(i){const t=new AbortController,e=setTimeout(()=>t.abort(),G.TIMEOUT_MS);try{const o=await fetch(i,{signal:t.signal,headers:{Accept:"application/json"}});if(!o.ok)throw new Error("HTTP "+o.status);return await o.json()}finally{clearTimeout(e)}}function Zt(){try{const i=localStorage.getItem(St);return i?JSON.parse(i):null}catch{return null}}function Se(i,t){try{const e=Zt()||{parks:{}};e.parks[i]=t,e.releve=new Date().toISOString(),localStorage.setItem(St,JSON.stringify(e))}catch{}}function Ze(i,t){const e=t.map(Pt),o=i.map(l=>({e:l,n:Pt(l.name)})).sort((l,n)=>Number(l.n.includes("single rider"))-Number(n.n.includes("single rider")));return o.find(l=>e.includes(l.n))?.e||o.find(l=>e.some(n=>l.n.startsWith(n)))?.e||o.find(l=>e.some(n=>l.n.includes(n)||n.includes(l.n)))?.e||null}function qe(i){switch(i){case"OPERATING":return"open";case"REFURBISHMENT":return"refurb";case"DOWN":return"down";case"CLOSED":return"closed";default:return"unknown"}}function Te(i){const t=i.queue||{},e=t.STANDBY?.waitTime,o=t.PAID_RETURN_TIME;return{kind:qe(i.status),wait:typeof e=="number"?e:null,singleRider:typeof t.SINGLE_RIDER?.waitTime=="number"?t.SINGLE_RIDER.waitTime:null,premier:o&&o.state==="AVAILABLE"?{prix:o.price?.formatted||null,debut:o.returnStart||null,fin:o.returnEnd||null}:null,updated:i.lastUpdated||null,source:"live"}}async function Re(i,t){const e=new Map,o=[];let l=0,n=[],r="ThemeParks.wiki";if(G.LIVE_ENABLED===!1)return{entries:e,mode:"unavailable",via:"",age:null,failures:o};(await Promise.allSettled(i.map(a=>Pe(`${G.API}/entity/${G.PARKS[a.id]}/live`)))).forEach((a,f)=>{const w=i[f];let u=null;if(a.status==="fulfilled"&&Array.isArray(a.value?.liveData))u=a.value.liveData,Se(w.id,u);else{const m=Zt();if(Array.isArray(m?.parks?.[w.id]))u=m.parks[w.id],m.releve&&n.push(m.releve),r="cache";else{o.push(`${w.name} — ${a.reason?.message||"pas de réponse"}`);return}}l++,t.filter(m=>m.park===w.id).forEach(m=>{const b=Ze(u,m.queueTimes?.aliases||[m.name]);b&&e.set(m.id,Te(b))})});const d=l===0?"unavailable":l<i.length?"partial":"live";return{entries:e,mode:d,via:r,age:n.length?n.sort()[0]:null,failures:o}}const U={mesa:{a:"#2A1A22",b:"#5A2A28",accent:"#C4552F"},manor:{a:"#101D2B",b:"#27384E",accent:"#7E6CA8"},rocket:{a:"#0A1E2E",b:"#15455E",accent:"#3E97B5"},tower:{a:"#1A1A24",b:"#3B3547",accent:"#9B7BA6"},kitchen:{a:"#2B1D14",b:"#5C3A1F",accent:"#D08A33"},frost:{a:"#0D2430",b:"#1E5464",accent:"#6FB7C4"},locomotive:{a:"#1E1410",b:"#4A3326",accent:"#A8552C"},tram:{a:"#1C2418",b:"#3F5638",accent:"#6E8C4A"},riverboat:{a:"#122630",b:"#2F5F6B",accent:"#4E8FA0"},keelboat:{a:"#1A2218",b:"#3C4E33",accent:"#7A8F4C"},fort:{a:"#241A12",b:"#56402C",accent:"#996437"},launch:{a:"#0A1020",b:"#1E2A55",accent:"#C0392B"},globe:{a:"#101C2E",b:"#1E3A5F",accent:"#4A7FB5"},clocktower:{a:"#101826",b:"#2A3A52",accent:"#6B82A8"},bigtop:{a:"#2A1218",b:"#5E2430",accent:"#C0453F"},marionette:{a:"#241A10",b:"#4E3A20",accent:"#9C7338"},apple:{a:"#1C1012",b:"#4A1A20",accent:"#B8292F"},teacup:{a:"#152420",b:"#2E4A3E",accent:"#6FA88C"},carousel:{a:"#201428",b:"#443058",accent:"#8C6BA8"},pocketwatch:{a:"#1A2018",b:"#36442E",accent:"#7A8F4C"},dragon:{a:"#1E1410",b:"#48281C",accent:"#9E4A2C"},cottage:{a:"#14201A",b:"#2E4634",accent:"#6B9460"},circustrain:{a:"#221628",b:"#4A2E4E",accent:"#A05890"},marquee:{a:"#201A10",b:"#463A1E",accent:"#9E8438"},concert:{a:"#161C2E",b:"#303E62",accent:"#6E82BE"},crown:{a:"#1C1424",b:"#3E2C4E",accent:"#8A6CA0"},spaceport:{a:"#0E1626",b:"#24344E",accent:"#5C7FA8"},target:{a:"#1A1020",b:"#3E2040",accent:"#A8407A"},orrery:{a:"#161020",b:"#342A4E",accent:"#7E6BB0"},roadster:{a:"#101C1E",b:"#24423E",accent:"#4E8A72"},porthole:{a:"#08181E",b:"#163840",accent:"#2E7686"},beacon:{a:"#101428",b:"#2A2E56",accent:"#6670B8"},playground:{a:"#201A10",b:"#44361E",accent:"#90723A"},chest:{a:"#1E1206",b:"#452A10",accent:"#9C6A22"},temple:{a:"#1C1610",b:"#3E3020",accent:"#8A6B38"},treehouse:{a:"#121C10",b:"#2A4020",accent:"#5E8A3A"},galleon:{a:"#0E1A22",b:"#1E3A48",accent:"#44788E"},anchor:{a:"#101E24",b:"#204048",accent:"#3E8292"},isle:{a:"#14200E",b:"#2E4420",accent:"#6A9038"},lamp:{a:"#1E1408",b:"#48300E",accent:"#B07A1E"},shell:{a:"#0A1C22",b:"#17434C",accent:"#2E8A86"},controller:{a:"#201408",b:"#4C3010",accent:"#C4761A"},parachute:{a:"#14200E",b:"#2C4420",accent:"#6E9440"},spring:{a:"#1E1810",b:"#443624",accent:"#A8842E"},route66:{a:"#241408",b:"#523214",accent:"#C06A24"},cone:{a:"#201006",b:"#4E2610",accent:"#D4662A"},carpet:{a:"#1A1026",b:"#3C2454",accent:"#8A5CB8"},satellite:{a:"#0C1424",b:"#1E2C4E",accent:"#4A74B0"},zoetrope:{a:"#1C1408",b:"#423014",accent:"#A87C28"},lantern:{a:"#201406",b:"#4A2E0C",accent:"#D4941E"},web:{a:"#1A0C14",b:"#3E1828",accent:"#A8304E"},webshooter:{a:"#101A26",b:"#223C54",accent:"#3E7EA8"}},pt={poster:{gold:"#E6C77E",rule:"#C8993F",ink:"#EDE0C4",rays:.14,grid:0},night:{gold:"#F0DCA6",rule:"#C8993F",ink:"#F2E8D2",rays:.05,grid:0,dim:.55},blueprint:{gold:"#C6D8CE",rule:"#9AB0A4",ink:"#E6EFE8",rays:0,grid:.18,mono:"#16201C"},ticket:{gold:"#E6C77E",rule:"#C8993F",ink:"#EDE0C4",rays:.1,grid:0,stub:!0}},qt={a:"#0B2025",b:"#10262D"},Tt=(i,t,e)=>{const o=(l,n)=>parseInt(l.slice(1+n*2,3+n*2),16);return"#"+[0,1,2].map(l=>Math.round(o(i,l)*(1-e)+o(t,l)*e).toString(16).padStart(2,"0")).join("")};for(const i of Object.keys(U))U[i]={a:Tt(U[i].a,qt.a,.42),b:Tt(U[i].b,qt.b,.3),accent:U[i].accent};const gt=i=>String(i).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"),p=(i,t,e,o)=>`<path d="M${i} ${t-e}L${i+e} ${t}L${i} ${t+e}L${i-e} ${t}Z" fill="${o}"/>`;function g(i,t,e,o,l,n){let r="";for(let s=0;s<o;s++){const d=-Math.PI+s*Math.PI/o,a=d+Math.PI/(o*2.1);r+=`<path d="M${i} ${t}L${(i+Math.cos(d)*e).toFixed(1)} ${(t+Math.sin(d)*e).toFixed(1)}L${(i+Math.cos(a)*e).toFixed(1)} ${(t+Math.sin(a)*e).toFixed(1)}Z" fill="${l}" opacity="${n}"/>`}return r}function B(i,t,e,o,l,n){let r=`M${i-e/2} ${t}`;for(let s=0;s<l;s++){const d=e/2-s*e/(2*l),a=t-(s+1)*o/l;r+=`L${i-d} ${a+o/l}L${i-d+e/(2.6*l)} ${a+o/l}`}r+=`L${i} ${t-o}`;for(let s=l-1;s>=0;s--){const d=e/2-s*e/(2*l),a=t-(s+1)*o/l;r+=`L${i+d-e/(2.6*l)} ${a+o/l}L${i+d} ${a+o/l}`}return`<path d="${r}Z" fill="${n}"/>`}const Rt={mesa:(i,t)=>`
     <circle cx="150" cy="86" r="44" fill="none" stroke="${t.gold}" stroke-width="2"/>
     <circle cx="150" cy="86" r="30" fill="${i.accent}"/>
     ${g(150,86,72,14,t.gold,.5)}
@@ -25,7 +25,7 @@
     <path d="M150 72 L160 120 L150 142 L140 120 Z" fill="${t.gold}"/>
     <path d="M128 132 L112 170 L140 154 Z M172 132 L188 170 L160 154 Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="1.5"/>
     <path d="M150 170 L142 212 L150 226 L158 212 Z" fill="${t.gold}" opacity=".75"/>
-    ${$(60,56,6,t.gold)}${$(240,56,6,t.gold)}${$(44,180,5,t.gold)}${$(256,180,5,t.gold)}`,tower:(i,t)=>{const e=(o,l,n)=>{let r="";const s=l*(n+7)-7;for(let d=0;d<l;d++)r+=`<rect x="${150-s/2+d*(n+7)}" y="${o}" width="${n}" height="13" fill="${t.gold}"/>`;return r};return`
+    ${p(60,56,6,t.gold)}${p(240,56,6,t.gold)}${p(44,180,5,t.gold)}${p(256,180,5,t.gold)}`,tower:(i,t)=>{const e=(o,l,n)=>{let r="";const s=l*(n+7)-7;for(let d=0;d<l;d++)r+=`<rect x="${150-s/2+d*(n+7)}" y="${o}" width="${n}" height="13" fill="${t.gold}"/>`;return r};return`
     ${g(150,232,150,12,t.gold,.22)}
     <rect x="92" y="170" width="116" height="60" fill="${i.accent}"/>
     <rect x="108" y="124" width="84" height="46" fill="${i.accent}"/>
@@ -46,10 +46,10 @@
     <path d="M90 214 A60 24 0 0 0 210 214 Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2"/>
     <rect x="80" y="206" width="140" height="10" rx="5" fill="${t.gold}"/>
     ${[118,150,182].map(e=>`<path d="M${e} 200 q-9 -13 0 -26 q9 -13 0 -24" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".65"/>`).join("")}
-    ${$(56,120,6,t.gold)}${$(244,120,6,t.gold)}`,frost:(i,t)=>{let e="";for(let o=0;o<6;o++){const l=o*Math.PI/3-Math.PI/2,n=150+Math.cos(l)*62,r=108+Math.sin(l)*62;e+=`<line x1="150" y1="108" x2="${n.toFixed(1)}" y2="${r.toFixed(1)}"/>`,[.5,.76].forEach(s=>{const d=150+Math.cos(l)*62*s,a=108+Math.sin(l)*62*s;[-.62,.62].forEach(f=>{e+=`<line x1="${d.toFixed(1)}" y1="${a.toFixed(1)}" x2="${(d+Math.cos(l+f)*18).toFixed(1)}" y2="${(a+Math.sin(l+f)*18).toFixed(1)}"/>`})})}return`
+    ${p(56,120,6,t.gold)}${p(244,120,6,t.gold)}`,frost:(i,t)=>{let e="";for(let o=0;o<6;o++){const l=o*Math.PI/3-Math.PI/2,n=150+Math.cos(l)*62,r=108+Math.sin(l)*62;e+=`<line x1="150" y1="108" x2="${n.toFixed(1)}" y2="${r.toFixed(1)}"/>`,[.5,.76].forEach(s=>{const d=150+Math.cos(l)*62*s,a=108+Math.sin(l)*62*s;[-.62,.62].forEach(f=>{e+=`<line x1="${d.toFixed(1)}" y1="${a.toFixed(1)}" x2="${(d+Math.cos(l+f)*18).toFixed(1)}" y2="${(a+Math.sin(l+f)*18).toFixed(1)}"/>`})})}return`
     <circle cx="150" cy="108" r="78" fill="none" stroke="${t.gold}" stroke-width="1"/>
     <g class="a-turn" style="transform-origin:150px 108px" stroke="${t.gold}" stroke-width="3" stroke-linecap="round">${e}</g>
-    ${$(150,108,7,t.gold)}
+    ${p(150,108,7,t.gold)}
     ${B(150,226,200,76,4,i.accent)}
     ${B(150,226,108,46,3,t.gold)}
     <rect x="30" y="226" width="240" height="3" fill="${t.gold}"/>
@@ -86,7 +86,7 @@
     <circle cx="104" cy="204" r="4" fill="${t.gold}"/>
     <circle cx="196" cy="204" r="4" fill="${t.gold}"/>
     <rect x="46" y="118" width="7" height="82" fill="${t.gold}"/>
-    ${$(49,110,7,t.gold)}
+    ${p(49,110,7,t.gold)}
     <rect x="247" y="118" width="7" height="82" fill="${t.gold}" opacity=".7"/>`,riverboat:(i,t)=>`
     ${g(150,36,120,14,t.gold,.2)}
     <path d="M52 186 L248 186 L228 220 L72 220Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2"/>
@@ -110,7 +110,7 @@
     ${[0,1,2].map(e=>`<rect x="${118+e*30}" y="142" width="18" height="22" fill="${t.gold}"/>`).join("")}
     <rect x="68" y="60" width="6" height="122" fill="${t.gold}"/>
     <path d="M74 70 L74 112 L132 92Z" fill="${t.gold}" opacity=".85"/>
-    ${$(71,54,7,t.gold)}
+    ${p(71,54,7,t.gold)}
     <path d="M214 120 L262 176" stroke="${t.gold}" stroke-width="5" stroke-linecap="round"/>
     <circle cx="150" cy="200" r="9" fill="none" stroke="${t.gold}" stroke-width="2.5"/>
     ${[0,1,2,3,4,5,6,7,8,9].map(e=>`<path d="M${18+e*28} 228 q7 -8 14 0 t14 0" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".55"/>`).join("")}`,fort:(i,t)=>`
@@ -126,7 +126,7 @@
     <path d="M153 22 L186 32 L153 42Z" fill="${t.gold}"/>
     <rect x="18" y="222" width="264" height="4" fill="${t.gold}"/>`,launch:(i,t)=>`
     ${g(150,236,200,20,t.gold,.26)}
-    ${[[42,58],[254,46],[76,112],[228,124],[150,34],[34,166],[266,172],[108,74],[196,88]].map(([e,o],l)=>$(e,o,l%3?3.5:5.5,t.gold)).join("")}
+    ${[[42,58],[254,46],[76,112],[228,124],[150,34],[34,166],[266,172],[108,74],[196,88]].map(([e,o],l)=>p(e,o,l%3?3.5:5.5,t.gold)).join("")}
     <circle cx="150" cy="128" r="86" fill="none" stroke="${t.gold}" stroke-width="1" opacity=".55"/>
     <circle cx="150" cy="128" r="64" fill="none" stroke="${t.gold}" stroke-width="1.5" opacity=".75"/>
     ${[0,1,2,3].map(e=>`<path d="M${98+e*7} ${212-e*26} L150 ${182-e*26} L${202-e*7} ${212-e*26}" fill="none" stroke="${t.gold}" stroke-width="${(4-e*.6).toFixed(1)}" opacity="${(1-e*.2).toFixed(2)}" stroke-linejoin="miter"/>`).join("")}
@@ -134,7 +134,7 @@
     <path d="M150 48 L164 142 L150 162 L136 142 Z" fill="${t.gold}"/>
     <path d="M122 132 L100 178 L134 158 Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="1.5"/>
     <path d="M178 132 L200 178 L166 158 Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="1.5"/>
-    ${$(150,104,9,t.gold)}
+    ${p(150,104,9,t.gold)}
     <rect x="18" y="232" width="264" height="3" fill="${t.gold}"/>`,globe:(i,t)=>`
     ${g(150,120,140,18,t.gold,.22)}
     <circle cx="150" cy="120" r="76" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
@@ -142,10 +142,10 @@
     ${[-46,-22,0,22,46].map(e=>`<line x1="${150-Math.sqrt(Math.max(0,5776-e*e)).toFixed(1)}" y1="${120+e}" x2="${150+Math.sqrt(Math.max(0,5776-e*e)).toFixed(1)}" y2="${120+e}" stroke="${t.gold}" stroke-width="1.4" opacity=".8"/>`).join("")}
     <path d="M150 120 L150 70" stroke="${t.gold}" stroke-width="5" stroke-linecap="round"/>
     <path d="M150 120 L188 140" stroke="${t.gold}" stroke-width="5" stroke-linecap="round"/>
-    ${$(150,120,8,t.gold)}
-    ${[0,1,2,3,4,5,6,7,8,9,10,11].map(e=>{const o=e*Math.PI/6-Math.PI/2;return $(150+Math.cos(o)*94,120+Math.sin(o)*94,e%3?3:5,t.gold)}).join("")}
+    ${p(150,120,8,t.gold)}
+    ${[0,1,2,3,4,5,6,7,8,9,10,11].map(e=>{const o=e*Math.PI/6-Math.PI/2;return p(150+Math.cos(o)*94,120+Math.sin(o)*94,e%3?3:5,t.gold)}).join("")}
     <rect x="18" y="226" width="264" height="3" fill="${t.gold}"/>`,clocktower:(i,t)=>`
-    ${[[46,52],[252,44],[82,34],[216,66],[34,120]].map(([e,o],l)=>$(e,o,l%2?4:6,t.gold)).join("")}
+    ${[[46,52],[252,44],[82,34],[216,66],[34,120]].map(([e,o],l)=>p(e,o,l%2?4:6,t.gold)).join("")}
     ${B(150,232,120,96,4,i.accent)}
     <rect x="112" y="92" width="76" height="52" fill="${i.accent}" stroke="${t.gold}" stroke-width="2"/>
     <circle cx="150" cy="118" r="30" fill="${i.a}" stroke="${t.gold}" stroke-width="2.5"/>
@@ -160,7 +160,7 @@
     ${[0,1,2,3,4].map(e=>`<path d="M150 56 L${80+e*35} 212" stroke="${t.gold}" stroke-width="2" opacity=".75"/>`).join("")}
     <path d="M126 212 L126 166 Q150 146 174 166 L174 212Z" fill="${t.gold}"/>
     <rect x="30" y="212" width="240" height="4" fill="${t.gold}"/>
-    ${$(150,48,9,t.gold)}
+    ${p(150,48,9,t.gold)}
     <rect x="147" y="18" width="6" height="26" fill="${t.gold}"/>
     <path d="M232 92 q22 24 0 52 q-10 -26 0 -52Z" fill="${t.gold}" opacity=".9"/>
     <path d="M232 92 L232 150" stroke="${i.a}" stroke-width="1.5"/>
@@ -176,14 +176,14 @@
     <rect x="174" y="156" width="28" height="9" rx="4" fill="${t.gold}"/>
     <rect x="132" y="198" width="11" height="32" rx="5" fill="${t.gold}"/>
     <rect x="157" y="198" width="11" height="32" rx="5" fill="${t.gold}"/>
-    ${$(150,112,5,t.gold)}`,apple:(i,t)=>`
+    ${p(150,112,5,t.gold)}`,apple:(i,t)=>`
     ${g(150,40,120,14,t.gold,.2)}
     ${[50,78,222,250].map((e,o)=>`<path d="M${e} 230 L${e} 196 M${e-16} 200 L${e} 172 L${e+16} 200 M${e-13} 180 L${e} 156 L${e+13} 180" fill="none" stroke="${t.gold}" stroke-width="2" opacity="${o%2?.55:.8}"/>`).join("")}
     <path d="M150 88 C108 88 92 124 96 154 C100 188 124 214 150 214 C176 214 200 188 204 154 C208 124 192 88 150 88Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <path d="M150 88 C128 88 116 112 118 136" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".65"/>
     <rect x="146" y="58" width="8" height="34" rx="4" fill="${t.gold}"/>
     <path d="M154 70 q30 -14 44 6 q-30 12 -44 -6Z" fill="${t.gold}"/>
-    ${$(150,150,10,t.gold)}
+    ${p(150,150,10,t.gold)}
     <rect x="18" y="230" width="264" height="3" fill="${t.gold}"/>`,teacup:(i,t)=>`
     ${g(150,44,120,16,t.gold,.22)}
     <ellipse cx="150" cy="212" rx="112" ry="22" fill="none" stroke="${t.gold}" stroke-width="2.5"/>
@@ -194,12 +194,12 @@
     <path d="M204 140 q34 10 20 36 q-10 16 -28 12" fill="none" stroke="${t.gold}" stroke-width="5"/>
     <path d="M110 150 L190 150" stroke="${t.gold}" stroke-width="2" opacity=".7"/>
     ${[124,150,176].map(e=>`<path d="M${e} 112 q-8 -14 0 -26 q8 -12 0 -24" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".55"/>`).join("")}
-    ${$(150,196,5,t.gold)}`,carousel:(i,t)=>`
+    ${p(150,196,5,t.gold)}`,carousel:(i,t)=>`
     ${g(150,34,126,18,t.gold,.24)}
     <g class="a-canopy" style="transform-origin:150px 60px"><path d="M44 86 L150 34 L256 86Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     ${[0,1,2,3,4,5,6].map(e=>`<path d="M${54+e*32} 86 L150 34" stroke="${t.gold}" stroke-width="1.4" opacity=".6"/>`).join("")}</g>
     <rect x="40" y="86" width="220" height="8" fill="${t.gold}"/>
-    ${$(150,28,8,t.gold)}
+    ${p(150,28,8,t.gold)}
     <rect x="146" y="94" width="8" height="120" fill="${t.gold}"/>
     <path d="M112 196 L112 160 Q118 136 142 132 L152 112 L158 132 Q186 138 190 164 L190 196 L176 196 L176 170 L126 170 L126 196Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <path d="M150 116 L138 128 L158 128Z" fill="${t.gold}"/>
@@ -213,7 +213,7 @@
     <circle cx="150" cy="112" r="58" fill="${i.a}" stroke="${t.gold}" stroke-width="1.5"/>
     ${[0,1,2,3,4,5,6,7,8,9,10,11].map(e=>{const o=e*Math.PI/6;return`<line x1="${(150+Math.cos(o)*44).toFixed(1)}" y1="${(112+Math.sin(o)*44).toFixed(1)}" x2="${(150+Math.cos(o)*54).toFixed(1)}" y2="${(112+Math.sin(o)*54).toFixed(1)}" stroke="${t.gold}" stroke-width="${e%3?1.6:3}"/>`}).join("")}
     <g style="transform-origin:150px 112px"><path class="a-hand-h" style="transform-origin:150px 112px" d="M150 112 L150 74" stroke="${t.gold}" stroke-width="4" stroke-linecap="round"/><path class="a-hand-m" style="transform-origin:150px 112px" d="M150 112 L182 128" stroke="${t.gold}" stroke-width="4" stroke-linecap="round"/></g>
-    ${$(150,112,6,t.gold)}
+    ${p(150,112,6,t.gold)}
     <rect x="142" y="26" width="16" height="18" rx="4" fill="${t.gold}"/>
     <circle cx="150" cy="22" r="11" fill="none" stroke="${t.gold}" stroke-width="3.5"/>`,dragon:(i,t)=>`
     ${g(150,40,110,14,t.gold,.18)}
@@ -259,7 +259,7 @@
     <path d="M56 56 L244 56 L228 110 L72 110Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     ${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(e=>`<circle cx="${66+e*14}" cy="${118-Math.abs(e-6)*.6}" r="4.5" fill="${t.gold}"/>`).join("")}
     <rect x="86" y="68" width="128" height="30" fill="${i.a}" stroke="${t.gold}" stroke-width="1.5"/>
-    ${$(150,83,9,t.gold)}
+    ${p(150,83,9,t.gold)}
     <rect x="104" y="130" width="92" height="104" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <path d="M104 130 L150 162 L196 130" fill="none" stroke="${t.gold}" stroke-width="2"/>
     ${[66,234].map(e=>`<rect x="${e-7}" y="166" width="14" height="68" rx="7" fill="${t.gold}"/>`).join("")}
@@ -285,14 +285,14 @@
     ${[0,1,2,3,4].map(e=>`<path d="M${80+e*35} 126 L150 54" stroke="${t.gold}" stroke-width="1.3" opacity=".55"/>`).join("")}
     ${[0,1,2,3,4,5,6].map(e=>`<path d="M${72+e*26} 126 q13 16 26 0" fill="none" stroke="${t.gold}" stroke-width="2"/>`).join("")}
     <rect x="147" y="30" width="6" height="26" fill="${t.gold}"/>
-    ${$(150,26,8,t.gold)}
+    ${p(150,26,8,t.gold)}
     <path d="M104 212 L96 158 L122 182 L150 146 L178 182 L204 158 L196 212Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <rect x="100" y="212" width="100" height="14" fill="${t.gold}"/>
-    ${[122,150,178].map(e=>$(e,196,6,t.gold)).join("")}
-    ${$(96,154,5,t.gold)}${$(204,154,5,t.gold)}${$(150,142,5,t.gold)}
+    ${[122,150,178].map(e=>p(e,196,6,t.gold)).join("")}
+    ${p(96,154,5,t.gold)}${p(204,154,5,t.gold)}${p(150,142,5,t.gold)}
     <rect x="30" y="230" width="240" height="3" fill="${t.gold}"/>`,spaceport:(i,t)=>`
     ${g(150,30,126,18,t.gold,.2)}
-    ${[[44,56],[256,48],[78,30],[222,36]].map(([e,o],l)=>$(e,o,l%2?4:6,t.gold)).join("")}
+    ${[[44,56],[256,48],[78,30],[222,36]].map(([e,o],l)=>p(e,o,l%2?4:6,t.gold)).join("")}
     <path d="M52 220 L52 108 Q150 56 248 108 L248 220" fill="none" stroke="${t.gold}" stroke-width="3.5"/>
     <path d="M70 220 L70 118 Q150 76 230 118 L230 220" fill="none" stroke="${t.gold}" stroke-width="1.5" opacity=".7"/>
     <rect x="96" y="124" width="108" height="50" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
@@ -310,7 +310,7 @@
     <path d="M44 232 L140 124" stroke="${t.gold}" stroke-width="4" opacity=".9"/>
     <path d="M44 232 L140 124" stroke="${i.a}" stroke-width="1.4" stroke-dasharray="5 7"/>
     <path d="M24 236 L58 236 L66 222 L32 222Z" fill="${t.gold}"/>
-    ${[["M212 60",6],["M236 92",4],["M74 70",5],["M58 136",4]].map(([e,o])=>$(Number(e.slice(1).split(" ")[0]),Number(e.split(" ")[1]),o,t.gold)).join("")}`,orrery:(i,t)=>`
+    ${[["M212 60",6],["M236 92",4],["M74 70",5],["M58 136",4]].map(([e,o])=>p(Number(e.slice(1).split(" ")[0]),Number(e.split(" ")[1]),o,t.gold)).join("")}`,orrery:(i,t)=>`
     ${g(150,124,136,20,t.gold,.18)}
     <circle cx="150" cy="124" r="26" fill="${t.gold}"/>
     <circle cx="150" cy="124" r="34" fill="none" stroke="${t.gold}" stroke-width="1.5" opacity=".7"/>
@@ -327,7 +327,7 @@
     <circle cx="150" cy="126" r="66" fill="none" stroke="${t.gold}" stroke-width="7"/>
     <circle cx="150" cy="126" r="20" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     ${[0,1,2].map(e=>{const o=e*2*Math.PI/3-Math.PI/2;return`<line x1="150" y1="126" x2="${(150+Math.cos(o)*62).toFixed(1)}" y2="${(126+Math.sin(o)*62).toFixed(1)}" stroke="${t.gold}" stroke-width="6"/>`}).join("")}
-    ${$(150,126,7,t.gold)}
+    ${p(150,126,7,t.gold)}
     <path d="M86 236 L124 196 L176 196 L214 236Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2"/>
     ${[0,1,2].map(e=>`<rect x="146" y="${200+e*13}" width="8" height="8" fill="${t.gold}"/>`).join("")}`,porthole:(i,t)=>`
     <circle cx="150" cy="118" r="88" fill="${i.accent}" stroke="${t.gold}" stroke-width="4"/>
@@ -344,9 +344,9 @@
     <path d="M110 206 L132 92 L168 92 L190 206Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <path d="M132 92 L150 50 L168 92Z" fill="${t.gold}"/>
     ${[0,1,2].map(e=>`<rect x="${130-e*2}" y="${118+e*26}" width="${40+e*4}" height="9" fill="${t.gold}" opacity="${(.9-e*.16).toFixed(2)}"/>`).join("")}
-    ${$(150,44,9,t.gold)}
+    ${p(150,44,9,t.gold)}
     ${[0,1,2,3,4,5].map(e=>{const o=-Math.PI+e*Math.PI/5;return`<path d="M150 56 L${(150+Math.cos(o)*126).toFixed(1)} ${(56+Math.sin(o)*126).toFixed(1)}" stroke="${t.gold}" stroke-width="1.4" opacity=".4" stroke-dasharray="6 8"/>`}).join("")}
-    ${[[48,112],[252,104],[72,168],[228,172]].map(([e,o],l)=>$(e,o,l%2?4:5.5,t.gold)).join("")}
+    ${[[48,112],[252,104],[72,168],[228,172]].map(([e,o],l)=>p(e,o,l%2?4:5.5,t.gold)).join("")}
     <rect x="30" y="228" width="240" height="4" fill="${t.gold}"/>`,playground:(i,t)=>`
     ${g(150,36,118,14,t.gold,.18)}
     <path d="M96 226 L128 110 L160 226Z" fill="none" stroke="${t.gold}" stroke-width="3"/>
@@ -382,7 +382,7 @@
     ${B(150,224,210,118,5,i.accent)}
     ${[0,1,2,3,4].map(e=>`<rect x="${150-(105-e*21)}" y="${224-(e+1)*23.6}" width="${(105-e*21)*2}" height="2" fill="${t.gold}" opacity=".6"/>`).join("")}
     <path d="M130 224 L130 166 Q150 150 170 166 L170 224Z" fill="${i.a}" stroke="${t.gold}" stroke-width="2"/>
-    ${$(150,100,11,t.gold)}
+    ${p(150,100,11,t.gold)}
     <circle cx="150" cy="100" r="22" fill="none" stroke="${t.gold}" stroke-width="2"/>
     <circle cx="86" cy="150" r="34" fill="none" stroke="${t.gold}" stroke-width="4"/>
     <path d="M52 150 L52 206" stroke="${t.gold}" stroke-width="4"/>
@@ -416,7 +416,7 @@
     <path d="M111 68 L160 68 L160 110 L111 110Z" fill="${i.a}" stroke="${t.gold}" stroke-width="2"/>
     <path d="M111 120 L172 120 L172 160 L111 160Z" fill="${i.a}" stroke="${t.gold}" stroke-width="2"/>
     <path d="M193 84 L238 84 L238 122 L193 122Z" fill="${i.a}" stroke="${t.gold}" stroke-width="2"/>
-    ${$(107,40,8,t.gold)}
+    ${p(107,40,8,t.gold)}
     <path d="M193 62 L232 70 L193 78Z" fill="${t.gold}"/>
     <path d="M46 180 L18 162" stroke="${t.gold}" stroke-width="5" stroke-linecap="round"/>
     ${[0,1,2,3,4,5,6,7,8,9].map(e=>`<path d="M${18+e*28} 236 q7 -8 14 0 t14 0" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".5"/>`).join("")}`,anchor:(i,t)=>`
@@ -427,7 +427,7 @@
     <path d="M150 200 Q98 200 82 150 L66 164 Q78 230 150 230 Q222 230 234 164 L218 150 Q202 200 150 200Z" fill="${t.gold}"/>
     <circle cx="150" cy="140" r="64" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".5"/>
     ${[0,1,2,3,4,5,6,7].map(e=>{const o=e*Math.PI/4+Math.PI/8;return`<line x1="${(150+Math.cos(o)*64).toFixed(1)}" y1="${(140+Math.sin(o)*64).toFixed(1)}" x2="${(150+Math.cos(o)*82).toFixed(1)}" y2="${(140+Math.sin(o)*82).toFixed(1)}" stroke="${t.gold}" stroke-width="5" stroke-linecap="round"/>`}).join("")}
-    ${[[44,70],[256,62],[70,196],[230,196]].map(([e,o],l)=>$(e,o,l%2?4:6,t.gold)).join("")}
+    ${[[44,70],[256,62],[70,196],[230,196]].map(([e,o],l)=>p(e,o,l%2?4:6,t.gold)).join("")}
     <path d="M18 240 q18 -12 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="${t.gold}" stroke-width="2.5" opacity=".6"/>`,isle:(i,t)=>`
     ${g(150,34,118,14,t.gold,.18)}
     <path d="M18 196 Q60 150 104 164 Q128 118 164 140 Q206 120 240 158 Q268 166 282 196Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
@@ -445,12 +445,12 @@
     ${g(150,44,126,20,t.gold,.24)}
     <path d="M62 226 L62 136 Q62 76 150 76 Q238 76 238 136 L238 226" fill="none" stroke="${t.gold}" stroke-width="3.5"/>
     <path d="M82 226 L82 140 Q82 96 150 96 Q218 96 218 140 L218 226" fill="none" stroke="${t.gold}" stroke-width="1.4" opacity=".6"/>
-    ${$(150,68,9,t.gold)}
+    ${p(150,68,9,t.gold)}
     <path d="M96 190 Q96 158 150 158 Q204 158 204 190 Q204 206 150 206 Q96 206 96 190Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <path d="M204 176 L250 160 L246 188 L204 186Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.5"/>
     <path d="M96 180 q-32 2 -30 22 q2 16 22 12" fill="none" stroke="${t.gold}" stroke-width="5"/>
     <path class="a-flicker" style="transform-origin:150px 158px" d="M132 158 Q150 140 168 158Z" fill="${t.gold}"/>
-    ${$(150,148,6,t.gold)}
+    ${p(150,148,6,t.gold)}
     ${[0,1,2,3].map(e=>`<path d="M${248-e*4} ${152-e*20} q10 -16 16 0" fill="none" stroke="${t.gold}" stroke-width="2.2" opacity="${(.85-e*.18).toFixed(2)}"/>`).join("")}
     <rect x="62" y="226" width="176" height="6" fill="${t.gold}"/>
     ${[0,1,2,3,4,5].map(e=>`<rect x="${72+e*28}" y="214" width="12" height="12" fill="${t.gold}" opacity=".5"/>`).join("")}`,shell:(i,t)=>`
@@ -461,8 +461,8 @@
     <path d="M150 104 L124 126 L136 156 L164 156 L176 126Z" fill="none" stroke="${t.gold}" stroke-width="2.2"/>
     <rect x="36" y="184" width="228" height="10" rx="5" fill="${t.gold}"/>
     <path d="M36 194 q10 20 30 18 M264 194 q-10 20 -30 18" fill="none" stroke="${t.gold}" stroke-width="5" stroke-linecap="round"/>
-    ${$(150,78,8,t.gold)}
-    ${[[52,70],[248,70]].map(([e,o])=>$(e,o,5,t.gold)).join("")}
+    ${p(150,78,8,t.gold)}
+    ${[[52,70],[248,70]].map(([e,o])=>p(e,o,5,t.gold)).join("")}
     <path d="M18 240 q18 -14 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="${t.gold}" stroke-width="2.5" opacity=".6"/>`,controller:(i,t)=>`
     ${g(150,34,120,16,t.gold,.18)}
     <path d="M52 236 Q52 120 92 120 M248 236 Q248 120 208 120" fill="none" stroke="${t.gold}" stroke-width="3" opacity=".5"/>
@@ -485,13 +485,13 @@
     ${[[52,112],[116,114],[184,114],[248,112]].map(([e,o])=>`<path d="M${e} ${o} L150 190" stroke="${t.gold}" stroke-width="1.8" opacity=".8"/>`).join("")}
     <rect x="112" y="190" width="76" height="52" rx="4" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     <path d="M112 216 L188 216 M150 190 L150 242" stroke="${t.gold}" stroke-width="1.6" opacity=".7"/>
-    ${$(150,216,9,t.gold)}
-    ${[[36,66],[264,66]].map(([e,o])=>$(e,o,5,t.gold)).join("")}`,spring:(i,t)=>`
+    ${p(150,216,9,t.gold)}
+    ${[[36,66],[264,66]].map(([e,o])=>p(e,o,5,t.gold)).join("")}`,spring:(i,t)=>`
     ${g(150,30,118,16,t.gold,.16)}
     <rect x="34" y="70" width="40" height="50" rx="6" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     <rect x="226" y="150" width="40" height="50" rx="6" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     ${[0,1,2,3,4,5,6,7,8,9,10].map(e=>{const o=e/10,l=74+o*152,n=96+o*78,r=30-o*6;return`<ellipse cx="${l.toFixed(1)}" cy="${n.toFixed(1)}" rx="${(r*.42).toFixed(1)}" ry="${r.toFixed(1)}" fill="none" stroke="${t.gold}" stroke-width="2.6" opacity="${(.95-e*.045).toFixed(2)}"/>`}).join("")}
-    ${$(54,60,7,t.gold)}${$(246,212,7,t.gold)}
+    ${p(54,60,7,t.gold)}${p(246,212,7,t.gold)}
     <rect x="30" y="238" width="240" height="6" fill="${t.gold}"/>
     ${[0,1,2,3,4,5].map(e=>`<rect x="${44+e*38}" y="228" width="14" height="10" fill="${t.gold}" opacity=".45"/>`).join("")}`,route66:(i,t)=>`
     ${[0,1,2,3].map(e=>`<path d="M${-20+e*90} 244 L${60+e*90} 150" stroke="${t.gold}" stroke-width="2" opacity=".28"/>`).join("")}
@@ -501,7 +501,7 @@
     <path d="M98 62 L202 62 L202 118 Q202 142 150 154 Q98 142 98 118Z" fill="none" stroke="${t.gold}" stroke-width="1.4" opacity=".7"/>
     <text x="150" y="98" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="20" letter-spacing="2" fill="${t.gold}">ROUTE</text>
     <text x="150" y="134" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="30" letter-spacing="3" fill="${t.gold}">66</text>
-    ${[[48,80],[252,80]].map(([e,o])=>$(e,o,6,t.gold)).join("")}
+    ${[[48,80],[252,80]].map(([e,o])=>p(e,o,6,t.gold)).join("")}
     <rect x="36" y="244" width="228" height="6" fill="${t.gold}"/>`,cone:(i,t)=>`
     ${g(150,34,116,14,t.gold,.14)}
     <ellipse cx="100" cy="206" rx="72" ry="22" fill="none" stroke="${t.gold}" stroke-width="2.4" opacity=".55"/>
@@ -509,20 +509,20 @@
     <path d="M124 214 L144 72 L156 72 L176 214Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     <path d="M136 156 L164 156 M132 182 L168 182" stroke="${t.gold}" stroke-width="7"/>
     <ellipse cx="150" cy="214" rx="46" ry="13" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
-    ${$(150,62,7,t.gold)}
-    ${[[52,112],[248,112]].map(([e,o])=>$(e,o,5,t.gold)).join("")}
+    ${p(150,62,7,t.gold)}
+    ${[[52,112],[248,112]].map(([e,o])=>p(e,o,5,t.gold)).join("")}
     <rect x="30" y="238" width="240" height="6" fill="${t.gold}"/>`,carpet:(i,t)=>`
     ${g(150,30,114,18,t.gold,.18)}
-    ${[0,1,2,3,4,5,6].map(e=>`${$(40+e*37,60+e%2*14,4,t.gold)}`).join("")}
+    ${[0,1,2,3,4,5,6].map(e=>`${p(40+e*37,60+e%2*14,4,t.gold)}`).join("")}
     <path d="M40 150 Q90 112 150 134 Q210 156 260 118 L260 176 Q210 214 150 192 Q90 170 40 208Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     <path d="M48 160 Q94 126 150 146 Q206 166 252 132" fill="none" stroke="${t.gold}" stroke-width="1.5" opacity=".75"/>
     <path d="M48 196 Q94 162 150 182 Q206 202 252 168" fill="none" stroke="${t.gold}" stroke-width="1.5" opacity=".75"/>
     <path d="M150 150 q-18 14 0 28 q18 -14 0 -28Z" fill="${t.gold}"/>
-    ${[[108,152],[192,170]].map(([e,o])=>$(e,o,5,t.gold)).join("")}
+    ${[[108,152],[192,170]].map(([e,o])=>p(e,o,5,t.gold)).join("")}
     ${[0,1,2,3,4].map(e=>`<path d="M${42+e*5} ${206+e*1} l-10 16" stroke="${t.gold}" stroke-width="2" opacity=".8"/>`).join("")}
     ${[0,1,2,3,4].map(e=>`<path d="M${238+e*5} ${118+e*1} l10 -16" stroke="${t.gold}" stroke-width="2" opacity=".8"/>`).join("")}
     <path d="M18 242 q18 -10 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="${t.gold}" stroke-width="2" opacity=".45"/>`,satellite:(i,t)=>`
-    ${[0,1,2,3,4,5,6].map(e=>`${$(30+e*40,44+e%3*18,e%2?3:4.5,t.gold)}`).join("")}
+    ${[0,1,2,3,4,5,6].map(e=>`${p(30+e*40,44+e%3*18,e%2?3:4.5,t.gold)}`).join("")}
     <path d="M62 170 Q62 78 150 78 Q238 78 238 170Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="3"/>
     <path d="M80 168 Q80 94 150 94 Q220 94 220 168" fill="none" stroke="${t.gold}" stroke-width="1.4" opacity=".65"/>
     <path d="M62 170 L238 170" stroke="${t.gold}" stroke-width="3"/>
@@ -541,33 +541,33 @@
     <path d="M58 186 Q58 208 150 208 Q242 208 242 186" fill="none" stroke="${t.gold}" stroke-width="3"/>
     <rect x="144" y="208" width="12" height="26" fill="${t.gold}"/>
     <ellipse cx="150" cy="238" rx="58" ry="12" fill="${i.accent}" stroke="${t.gold}" stroke-width="2.6"/>
-    ${$(150,62,8,t.gold)}
-    ${[[44,74],[256,74]].map(([e,o])=>$(e,o,5,t.gold)).join("")}`,lantern:(i,t)=>`
+    ${p(150,62,8,t.gold)}
+    ${[[44,74],[256,74]].map(([e,o])=>p(e,o,5,t.gold)).join("")}`,lantern:(i,t)=>`
     ${[[46,70,.5],[256,58,.45],[72,186,.35],[236,176,.4],[108,44,.3],[200,40,.3]].map(([e,o,l])=>`<g opacity="${l}"><path d="M${e-11} ${o} L${e-8} ${o-18} L${e+8} ${o-18} L${e+11} ${o} L${e+7} ${o+13} L${e-7} ${o+13}Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="1.6"/></g>`).join("")}
     <g class="a-flicker" style="transform-origin:150px 150px">
       <path d="M108 110 L116 64 L184 64 L192 110 L180 192 L120 192Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="3.2"/>
       <path d="M120 110 L180 110 M124 150 L176 150" stroke="${t.gold}" stroke-width="1.6" opacity=".7"/>
-      ${$(150,130,11,t.gold)}
+      ${p(150,130,11,t.gold)}
       <path d="M116 64 L184 64 L178 50 L122 50Z" fill="${t.gold}"/>
       <path d="M120 192 L180 192 L172 206 L128 206Z" fill="${t.gold}" opacity=".8"/>
     </g>
     <path d="M150 206 L150 234" stroke="${t.gold}" stroke-width="2" opacity=".5" stroke-dasharray="4 5"/>
-    ${[0,1,2,3,4,5].map(e=>`${$(34+e*46,240,4,t.gold)}`).join("")}`,web:(i,t)=>`
+    ${[0,1,2,3,4,5].map(e=>`${p(34+e*46,240,4,t.gold)}`).join("")}`,web:(i,t)=>`
     ${[0,1,2,3,4,5,6,7].map(e=>{const o=-Math.PI+e*Math.PI/7;return`<line x1="150" y1="42" x2="${(150+Math.cos(o)*180).toFixed(1)}" y2="${(42+Math.abs(Math.sin(o))*210).toFixed(1)}" stroke="${t.gold}" stroke-width="2" opacity=".75"/>`}).join("")}
     ${[46,86,126,166,206].map((e,o)=>`<polyline points="${[0,1,2,3,4,5,6,7].map(n=>{const r=-Math.PI+n*Math.PI/7;return`${(150+Math.cos(r)*e*.86).toFixed(1)},${(42+Math.abs(Math.sin(r))*e).toFixed(1)}`}).join(" ")}" fill="none" stroke="${t.gold}" stroke-width="${(2.4-o*.22).toFixed(1)}" opacity="${(.9-o*.1).toFixed(2)}"/>`).join("")}
     <circle cx="150" cy="42" r="8" fill="${t.gold}"/>
-    ${[[60,96],[240,96],[96,186],[204,186]].map(([e,o],l)=>$(e,o,l%2?4:5.5,i.accent)).join("")}
+    ${[[60,96],[240,96],[96,186],[204,186]].map(([e,o],l)=>p(e,o,l%2?4:5.5,i.accent)).join("")}
     <rect x="24" y="36" width="252" height="4" fill="${t.gold}"/>`,webshooter:(i,t)=>`
     ${g(150,32,110,14,t.gold,.14)}
     <path d="M88 108 Q150 86 212 108 L212 162 Q150 184 88 162Z" fill="${i.accent}" stroke="${t.gold}" stroke-width="3.2"/>
     <path d="M96 120 Q150 102 204 120 M96 150 Q150 168 204 150" fill="none" stroke="${t.gold}" stroke-width="1.5" opacity=".7"/>
     <rect x="128" y="118" width="44" height="34" rx="6" fill="none" stroke="${t.gold}" stroke-width="2.6"/>
-    ${$(150,135,8,t.gold)}
+    ${p(150,135,8,t.gold)}
     <rect x="140" y="152" width="20" height="26" rx="4" fill="${t.gold}"/>
     <circle cx="150" cy="184" r="9" fill="none" stroke="${t.gold}" stroke-width="3"/>
     ${[0,1,2,3].map(e=>`<path d="M150 194 q${(e-1.5)*26} ${24+e*6} ${(e-1.5)*44} ${44+e*4}" fill="none" stroke="${t.gold}" stroke-width="2.2" opacity="${(.85-e*.13).toFixed(2)}"/>`).join("")}
-    ${[[56,96],[244,96]].map(([e,o])=>$(e,o,5,t.gold)).join("")}
-    <rect x="30" y="242" width="240" height="5" fill="${t.gold}"/>`};function It(i,t="poster",e={}){const o=pt[t]?pt[t]:pt.poster,l=Rt[i]?i:"mesa";let n=U[l];t==="night"&&(n={a:"#06111A",b:"#0C2030",accent:n.accent}),t==="blueprint"&&(n={a:o.mono,b:o.mono,accent:"rgba(191,217,228,.14)"});const r="p"+Math.random().toString(36).slice(2,8),s=gt((e.label||"").toUpperCase()),d=(e.lines&&e.lines.length?e.lines:[e.label||""]).map(y=>gt(y.toUpperCase()));let a="";if(o.grid){for(let y=20;y<300;y+=20)a+=`<line x1="${y}" y1="60" x2="${y}" y2="300" stroke="${o.gold}" stroke-width=".7" opacity="${o.grid}"/>`;for(let y=60;y<300;y+=20)a+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="${o.gold}" stroke-width=".7" opacity="${o.grid}"/>`}const f=o.rays?g(150,60,290,22,o.gold,o.rays):"";let w="";t==="night"&&[[46,84],[254,96],[70,150],[230,168],[150,42],[96,62],[206,54]].forEach(([y,C],D)=>{w+=$(y,C,D%2?3:4.5,o.gold)});const u=Math.max(...d.map(y=>y.length)),m=Math.min(d.length===1?24:20,244/(u*.82)),b=d.length===1?356:346,F=d.map((y,C)=>`<text x="150" y="${(b+C*(m+7)).toFixed(1)}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="${m.toFixed(1)}" letter-spacing="${(m*.13).toFixed(1)}" fill="${o.gold}">${y}</text>`).join(""),_=(y,C,D,M)=>`<path d="M${y} ${C+M*26} L${y} ${C+M*12} L${y+D*7} ${C+M*12} L${y+D*7} ${C} L${y+D*26} ${C}" fill="none" stroke="${o.gold}" stroke-width="2"/>`,Z=o.stub?`<g><line x1="18" y1="300" x2="282" y2="300" stroke="${o.gold}" stroke-width="1" stroke-dasharray="4 5"/>
+    ${[[56,96],[244,96]].map(([e,o])=>p(e,o,5,t.gold)).join("")}
+    <rect x="30" y="242" width="240" height="5" fill="${t.gold}"/>`};function It(i,t="poster",e={}){const o=pt[t]?pt[t]:pt.poster,l=Rt[i]?i:"mesa";let n=U[l];t==="night"&&(n={a:"#06111A",b:"#0C2030",accent:n.accent}),t==="blueprint"&&(n={a:o.mono,b:o.mono,accent:"rgba(191,217,228,.14)"});const r="p"+Math.random().toString(36).slice(2,8),s=gt((e.label||"").toUpperCase()),d=(e.lines&&e.lines.length?e.lines:[e.label||""]).map(y=>gt(y.toUpperCase()));let a="";if(o.grid){for(let y=20;y<300;y+=20)a+=`<line x1="${y}" y1="60" x2="${y}" y2="300" stroke="${o.gold}" stroke-width=".7" opacity="${o.grid}"/>`;for(let y=60;y<300;y+=20)a+=`<line x1="18" y1="${y}" x2="282" y2="${y}" stroke="${o.gold}" stroke-width=".7" opacity="${o.grid}"/>`}const f=o.rays?g(150,60,290,22,o.gold,o.rays):"";let w="";t==="night"&&[[46,84],[254,96],[70,150],[230,168],[150,42],[96,62],[206,54]].forEach(([y,C],D)=>{w+=p(y,C,D%2?3:4.5,o.gold)});const u=Math.max(...d.map(y=>y.length)),m=Math.min(d.length===1?24:20,244/(u*.82)),b=d.length===1?356:346,F=d.map((y,C)=>`<text x="150" y="${(b+C*(m+7)).toFixed(1)}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="${m.toFixed(1)}" letter-spacing="${(m*.13).toFixed(1)}" fill="${o.gold}">${y}</text>`).join(""),_=(y,C,D,M)=>`<path d="M${y} ${C+M*26} L${y} ${C+M*12} L${y+D*7} ${C+M*12} L${y+D*7} ${C} L${y+D*26} ${C}" fill="none" stroke="${o.gold}" stroke-width="2"/>`,Z=o.stub?`<g><line x1="18" y1="300" x2="282" y2="300" stroke="${o.gold}" stroke-width="1" stroke-dasharray="4 5"/>
        <text x="150" y="320" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="9" letter-spacing="5" fill="${o.gold}" opacity=".85">ADMIT ONE</text></g>`:"",z=e.fade?`<filter id="${r}f"><feColorMatrix type="saturate" values="0.14"/></filter>`:"";return`<svg viewBox="${e.paysage?"14 96 272 159":"0 0 300 420"}"" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${gt(e.alt||"Planche gravée")}"${e.fade?` filter="url(#${r}f)" opacity=".74"`:""}>
   <defs>${z}
     <linearGradient id="${r}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${n.b}"/><stop offset="1" stop-color="${n.a}"/></linearGradient>
@@ -579,7 +579,7 @@
   <!-- Bandeau du land -->
   <text x="150" y="33" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="${s.length>18?9:10.5}" letter-spacing="${s.length>18?3:4.5}" fill="${o.gold}">${s}</text>
   <line x1="26" y1="44" x2="274" y2="44" stroke="${o.gold}" stroke-width="1"/>
-  ${$(26,44,4,o.gold)}${$(274,44,4,o.gold)}
+  ${p(26,44,4,o.gold)}${p(274,44,4,o.gold)}
 
   <!-- Fenêtre illustrée -->
   <g clip-path="url(#${r}c)">
@@ -594,7 +594,7 @@
   <!-- Plaque de titre -->
   ${Z}
   <line x1="60" y1="${b-24}" x2="240" y2="${b-24}" stroke="${o.gold}" stroke-width="1"/>
-  ${$(150,b-24,5,o.gold)}
+  ${p(150,b-24,5,o.gold)}
   ${F}
   <line x1="92" y1="${b+(d.length===1?20:42)}" x2="208" y2="${b+(d.length===1?20:42)}" stroke="${o.gold}" stroke-width=".8" opacity=".75"/>
 
@@ -636,26 +636,26 @@
     <p class="semaine__note">Attente moyenne en minutes${Object.keys(e).length?", Single Rider quand il est plus court":""}. Encadré : le moment le plus calme de chaque jour. D’après ${N.jours} journée${N.jours>1?"s":""} relevée${N.jours>1?"s":""} par le Carnet : le tableau s’affine avec le temps.</p>`}function Ve(i){return i.disney?`<section class="section" aria-labelledby="h-semaine">
       <h3 class="section__title rule" id="h-semaine"><span>Le meilleur moment, jour par jour</span></h3>
       <div id="fiche-semaine">${Gt(i)}</div>
-    </section>`:""}const k=(i,t=document)=>t.querySelector(i),p=i=>String(i??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),c={parks:[],attractions:[],art:{},live:new Map,mode:"loading",via:"",updatedAt:null,failures:[],age:null,filters:{park:"all",land:"all",state:"all",parcours:"all",sort:"land",envie:"all",q:""},openId:null},Je=[{id:"all",label:"Toutes"},{id:"open",label:"Ouvertes"},{id:"closed",label:"Fermées / En rénovation"}];try{new URLSearchParams(location.search).get("tri")==="attente"&&(c.filters.sort="wait")}catch{}const We=[{id:"land",label:"Par land"},{id:"wait",label:"⏱ Attente la plus courte"},{id:"sr",label:"SR · Single Rider"}],nt=i=>i.envie==="all"?[]:String(i.envie).split(",").filter(Boolean),Ut=[{id:"all",label:"Toutes"},{id:"abri",label:"☂️ À l’abri"},{id:"sensations",label:"🎢 Sensations"},{id:"scenique",label:"🎭 Attractions scéniques"},{id:"attente",label:"⚡ Peu d’attente"},{id:"sr",label:"👤 Single Rider"}],Ke=new Set(["P1RA03","P1DA08","P2ZA02","P2XA09","P2EA00","P1NA07","P1G103","P1M115","P1NA12","P1AA04","P1DA09","P1DA04","P2AC01","P2AC02","P2XA03","P1NA10","P1NA13","P1NA01","P1NA08","P1M116","P1DA06","P1M117","P2YS03","P2MG32","P2GS54","P1AA03"]),kt=i=>{const t=i.fiche?.type||"";return/dark ride|parcours scénique/i.test(t)&&!/à pied|chute/i.test(t)},wt=i=>{const t=i.fiche?.minHeight?.cm||0;return t>=102||t>0&&/montagnes russes|chute/i.test(i.fiche?.type||"")},Xe=[{id:"all",label:"Toutes"},{id:"epingles",label:"Mon parcours"},{id:"reste",label:"Reste à faire"}],rt=i=>(i||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(),Vt=i=>c.parks.find(t=>t.id===i)?.name||i,R=i=>new Date(i+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});function A(i){const t=i.localStatus||{},e=c.live.get(i.id);if(t.status==="refurb")return{kind:"refurb",label:t.until?`En rénovation jusqu'au ${R(t.until)}`:"En rénovation",wait:null};if(t.status==="closed")return{kind:"closed",label:"Fermée",wait:null};if(!e)return{kind:"unknown",label:c.mode==="loading"?"Relevé en cours…":"Statut indisponible",wait:null};const o={open:"Ouverte",closed:"Fermée",refurb:"En rénovation",down:"Interrompue",unknown:"Statut indisponible"};return{kind:e.kind,label:o[e.kind]||o.unknown,wait:e.kind==="open"?e.wait:null,singleRider:e.singleRider,premier:e.premier}}function Ye(i){const t=c.filters;if(t.park!=="all"&&i.park!==t.park||t.land!=="all"&&i.land!==t.land)return!1;const e=A(i).kind;if(t.state==="open"&&e!=="open"||t.state==="closed"&&e!=="closed"&&e!=="refurb")return!1;const o=nt(t),l=o.filter(n=>n==="sensations"||n==="scenique");if(l.length&&!l.some(n=>n==="sensations"?wt(i):kt(i))||o.includes("abri")&&!Ke.has(i.disney))return!1;if(o.includes("attente")){const n=A(i);if(n.kind!=="open"||n.wait==null||n.wait>10)return!1}return!(o.includes("sr")&&i.fiche?.services?.singleRider!==!0||t.parcours==="epingles"&&!et(i.id)||t.parcours==="reste"&&(!et(i.id)||it(i.id))||t.q&&!rt(i.name).includes(rt(t.q))&&!rt(i.tagline).includes(rt(t.q)))}const ve=new Set(["adventure-isle","alices-curious-labyrinth","art-of-disney-animation","autopia","avengers-flight-force","big-thunder-mountain","blanche-neige","buzz-lightyear-laser-blast","cabane-des-robinson","carrousel-de-lancelot","cars-quatre-roues-rallye","cars-road-trip","casey-jr-circus-train","crushs-coaster","disneyland-railroad","dumbo","frontierland-playground","frozen-ever-after","galion-des-pirates","indiana-jones-temple-du-peril","its-a-small-world","la-taniere-du-dragon","mad-hatters-tea-cups","main-street-vehicles","meet-mickey-mouse","meet-spider-man","mickeys-philharmagic","mysteres-du-nautilus","orbitron","passage-aladdin","pays-des-contes-de-fees","peter-pans-flight","phantom-manor","pirates-beach","pirates-of-the-caribbean","princess-pavilion","raiponce-tangled-spin","ratatouille","rc-racer","river-rogue-keelboats","slinky-dog","spider-man-web-adventure","star-tours","star-wars-hyperspace-mountain","starport","stitch-live","tapis-volants","thunder-mesa-riverboat","tower-of-terror","toy-soldiers-parachute-drop","voyages-de-pinocchio"]);function Jt(i,t=!1){if(ve.has(i.id)){const o=`app/attractions/${i.id}`;if(t)return`<div class="illu illu--photo"><img src="${o}.webp" alt="" loading="lazy" decoding="async"></div>`;const l=document.documentElement.classList.contains("eco");return`<div class="illu illu--photo"><img src="${o}-${l?400:800}.webp"${l?"":` srcset="${o}-400.webp 480w, ${o}-800.webp 800w" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 400px"`} alt="" loading="lazy" decoding="async"></div>`}const e=c.art&&c.art[i.id];return e?`<div class="illu">${e}</div>`:`<div class="illu illu--planche">${It(i.motif,"poster",{label:i.land,lines:i.posterLines,tag:i.tagline,paysage:!0,alt:`Planche gravée de ${i.name}`})}</div>`}const Wt=(i,t="poster",e=!1)=>It(i.motif,t,{label:i.land,lines:i.posterLines,tag:i.tagline,fade:e,alt:`Planche gravée de ${i.name}`});function ti(){return(c.filters.park==="all"?c.parks:c.parks.filter(t=>t.id===c.filters.park)).flatMap(t=>t.lands)}function I(i,t,e,o,l="chip"){return`<button type="button" class="${l}" data-group="${i}" data-id="${p(t)}" aria-pressed="${o}">${p(e)}</button>`}function J(){const i=c.filters;k("#filter-park").innerHTML=I("park","all","Tous",i.park==="all","seg__btn")+c.parks.map(o=>I("park",o.id,o.name,i.park===o.id,"seg__btn")).join("");const t=ti();i.land!=="all"&&!t.includes(i.land)&&(i.land="all"),k("#filter-land").innerHTML=I("land","all","Tous",i.land==="all")+t.map(o=>I("land",o,o,i.land===o)).join(""),k("#filter-state").innerHTML=Je.map(o=>I("state",o.id,o.label,i.state===o.id,"seg__btn")).join(""),k("#filter-sort").innerHTML=We.map(o=>I("sort",o.id,o.label,i.sort===o.id,"seg__btn")).join(""),k("#filter-envie").innerHTML=Ut.map(o=>I("envie",o.id,o.label,o.id==="all"?i.envie==="all":nt(i).includes(o.id),"seg__btn")).join("");const e=k("#note-envie");e&&(e.hidden=!nt(i).includes("attente"),e.textContent="Attente en direct de 10 min ou moins."),k("#filter-parcours").innerHTML=Xe.map(o=>I("parcours",o.id,o.label,i.parcours===o.id,"seg__btn")).join(""),ei()}function ei(){const i=k("#parcours-bilan");if(!i)return;const t=Qe();if(i.hidden=t.epingles===0,t.epingles===0)return;const e=(o,l,n)=>`<b>${o}</b> ${o>1?n:l}`;i.innerHTML=`<span class="bilan__texte">${e(t.epingles,"attraction épinglée","attractions épinglées")} · ${e(t.faits,"faite","faites")}</span>
-    <button type="button" class="bilan__vider" data-vider-parcours>Vider le carnet</button>`}function Kt(i,t){return`<button type="button" class="epingle${t?" epingle--on":""}" data-epingler="${p(i.id)}"
+    </section>`:""}const k=(i,t=document)=>t.querySelector(i),$=i=>String(i??"").replace(/[&<>"']/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[t]),c={parks:[],attractions:[],art:{},live:new Map,mode:"loading",via:"",updatedAt:null,failures:[],age:null,filters:{park:"all",land:"all",state:"all",parcours:"all",sort:"land",envie:"all",q:""},openId:null},Je=[{id:"all",label:"Toutes"},{id:"open",label:"Ouvertes"},{id:"closed",label:"Fermées / En rénovation"}];try{new URLSearchParams(location.search).get("tri")==="attente"&&(c.filters.sort="wait")}catch{}const We=[{id:"land",label:"Par land"},{id:"wait",label:"⏱ Attente la plus courte"},{id:"sr",label:"SR · Single Rider"}],nt=i=>i.envie==="all"?[]:String(i.envie).split(",").filter(Boolean),Ut=[{id:"all",label:"Toutes"},{id:"abri",label:"☂️ À l’abri"},{id:"sensations",label:"🎢 Sensations"},{id:"scenique",label:"🎭 Attractions scéniques"},{id:"attente",label:"⚡ Peu d’attente"},{id:"sr",label:"👤 Single Rider"}],Ke=new Set(["P1RA03","P1DA08","P2ZA02","P2XA09","P2EA00","P1NA07","P1G103","P1M115","P1NA12","P1AA04","P1DA09","P1DA04","P2AC01","P2AC02","P2XA03","P1NA10","P1NA13","P1NA01","P1NA08","P1M116","P1DA06","P1M117","P2YS03","P2MG32","P2GS54","P1AA03"]),kt=i=>{const t=i.fiche?.type||"";return/dark ride|parcours scénique/i.test(t)&&!/à pied|chute/i.test(t)},wt=i=>{const t=i.fiche?.minHeight?.cm||0;return t>=102||t>0&&/montagnes russes|chute/i.test(i.fiche?.type||"")},Xe=[{id:"all",label:"Toutes"},{id:"epingles",label:"Mon parcours"},{id:"reste",label:"Reste à faire"}],rt=i=>(i||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(),Vt=i=>c.parks.find(t=>t.id===i)?.name||i,R=i=>new Date(i+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});function A(i){const t=i.localStatus||{},e=c.live.get(i.id);if(t.status==="refurb")return{kind:"refurb",label:t.until?`En rénovation jusqu'au ${R(t.until)}`:"En rénovation",wait:null};if(t.status==="closed")return{kind:"closed",label:"Fermée",wait:null};if(!e)return{kind:"unknown",label:c.mode==="loading"?"Relevé en cours…":"Statut indisponible",wait:null};const o={open:"Ouverte",closed:"Fermée",refurb:"En rénovation",down:"Interrompue",unknown:"Statut indisponible"};return{kind:e.kind,label:o[e.kind]||o.unknown,wait:e.kind==="open"?e.wait:null,singleRider:e.singleRider,premier:e.premier}}function Ye(i){const t=c.filters;if(t.park!=="all"&&i.park!==t.park||t.land!=="all"&&i.land!==t.land)return!1;const e=A(i).kind;if(t.state==="open"&&e!=="open"||t.state==="closed"&&e!=="closed"&&e!=="refurb")return!1;const o=nt(t),l=o.filter(n=>n==="sensations"||n==="scenique");if(l.length&&!l.some(n=>n==="sensations"?wt(i):kt(i))||o.includes("abri")&&!Ke.has(i.disney))return!1;if(o.includes("attente")){const n=A(i);if(n.kind!=="open"||n.wait==null||n.wait>10)return!1}return!(o.includes("sr")&&i.fiche?.services?.singleRider!==!0||t.parcours==="epingles"&&!et(i.id)||t.parcours==="reste"&&(!et(i.id)||it(i.id))||t.q&&!rt(i.name).includes(rt(t.q))&&!rt(i.tagline).includes(rt(t.q)))}const ve=new Set(["adventure-isle","alices-curious-labyrinth","art-of-disney-animation","autopia","avengers-flight-force","big-thunder-mountain","blanche-neige","buzz-lightyear-laser-blast","cabane-des-robinson","carrousel-de-lancelot","cars-quatre-roues-rallye","cars-road-trip","casey-jr-circus-train","crushs-coaster","disneyland-railroad","dumbo","frontierland-playground","frozen-ever-after","galion-des-pirates","indiana-jones-temple-du-peril","its-a-small-world","la-taniere-du-dragon","mad-hatters-tea-cups","main-street-vehicles","meet-mickey-mouse","meet-spider-man","mickeys-philharmagic","mysteres-du-nautilus","orbitron","passage-aladdin","pays-des-contes-de-fees","peter-pans-flight","phantom-manor","pirates-beach","pirates-of-the-caribbean","princess-pavilion","raiponce-tangled-spin","ratatouille","rc-racer","river-rogue-keelboats","slinky-dog","spider-man-web-adventure","star-tours","star-wars-hyperspace-mountain","starport","stitch-live","tapis-volants","thunder-mesa-riverboat","tower-of-terror","toy-soldiers-parachute-drop","voyages-de-pinocchio"]);function Jt(i,t=!1){if(ve.has(i.id)){const o=`app/attractions/${i.id}`;if(t)return`<div class="illu illu--photo"><img src="${o}.webp" alt="" loading="lazy" decoding="async"></div>`;const l=document.documentElement.classList.contains("eco");return`<div class="illu illu--photo"><img src="${o}-${l?400:800}.webp"${l?"":` srcset="${o}-400.webp 480w, ${o}-800.webp 800w" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 400px"`} alt="" loading="lazy" decoding="async"></div>`}const e=c.art&&c.art[i.id];return e?`<div class="illu">${e}</div>`:`<div class="illu illu--planche">${It(i.motif,"poster",{label:i.land,lines:i.posterLines,tag:i.tagline,paysage:!0,alt:`Planche gravée de ${i.name}`})}</div>`}const Wt=(i,t="poster",e=!1)=>It(i.motif,t,{label:i.land,lines:i.posterLines,tag:i.tagline,fade:e,alt:`Planche gravée de ${i.name}`});function ti(){return(c.filters.park==="all"?c.parks:c.parks.filter(t=>t.id===c.filters.park)).flatMap(t=>t.lands)}function I(i,t,e,o,l="chip"){return`<button type="button" class="${l}" data-group="${i}" data-id="${$(t)}" aria-pressed="${o}">${$(e)}</button>`}function J(){const i=c.filters;k("#filter-park").innerHTML=I("park","all","Tous",i.park==="all","seg__btn")+c.parks.map(o=>I("park",o.id,o.name,i.park===o.id,"seg__btn")).join("");const t=ti();i.land!=="all"&&!t.includes(i.land)&&(i.land="all"),k("#filter-land").innerHTML=I("land","all","Tous",i.land==="all")+t.map(o=>I("land",o,o,i.land===o)).join(""),k("#filter-state").innerHTML=Je.map(o=>I("state",o.id,o.label,i.state===o.id,"seg__btn")).join(""),k("#filter-sort").innerHTML=We.map(o=>I("sort",o.id,o.label,i.sort===o.id,"seg__btn")).join(""),k("#filter-envie").innerHTML=Ut.map(o=>I("envie",o.id,o.label,o.id==="all"?i.envie==="all":nt(i).includes(o.id),"seg__btn")).join("");const e=k("#note-envie");e&&(e.hidden=!nt(i).includes("attente"),e.textContent="Attente en direct de 10 min ou moins."),k("#filter-parcours").innerHTML=Xe.map(o=>I("parcours",o.id,o.label,i.parcours===o.id,"seg__btn")).join(""),ei()}function ei(){const i=k("#parcours-bilan");if(!i)return;const t=Qe();if(i.hidden=t.epingles===0,t.epingles===0)return;const e=(o,l,n)=>`<b>${o}</b> ${o>1?n:l}`;i.innerHTML=`<span class="bilan__texte">${e(t.epingles,"attraction épinglée","attractions épinglées")} · ${e(t.faits,"faite","faites")}</span>
+    <button type="button" class="bilan__vider" data-vider-parcours>Vider le carnet</button>`}function Kt(i,t){return`<button type="button" class="epingle${t?" epingle--on":""}" data-epingler="${$(i.id)}"
     aria-pressed="${t}" title="${t?"Retirer de mon parcours":"Ajouter à mon parcours"}">
-    <span class="sr-only">${t?"Retirer":"Ajouter"} ${p(i.name)} ${t?"de":"à"} mon parcours</span>
+    <span class="sr-only">${t?"Retirer":"Ajouter"} ${$(i.name)} ${t?"de":"à"} mon parcours</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg>
-  </button>`}function ii(i){const t=it(i.id);return`<button type="button" class="btn-carnet${t?" btn-carnet--on":""}" data-fait="${p(i.id)}" aria-pressed="${t}">
-    ${t?"✓ Déjà faite":"Marquer comme faite"}</button>`}function oi(i){const t=[];return typeof i.singleRider=="number"&&t.push(`<span class="file file--sr">SR<b>${i.singleRider}<small>min</small></b></span>`),i.premier?.prix&&t.push(`<span class="file file--pa">PA<b>${p(i.premier.prix)}</b></span>`),`<div class="ribbon ribbon--${i.kind}">
-    <div class="ribbon__etat"><span class="ribbon__libelle"><i class="lampe" aria-hidden="true"></i>${p(i.label)}</span>${t.length?`<div class="ribbon__files">${t.join("")}</div>`:""}</div>
+  </button>`}function ii(i){const t=it(i.id);return`<button type="button" class="btn-carnet${t?" btn-carnet--on":""}" data-fait="${$(i.id)}" aria-pressed="${t}">
+    ${t?"✓ Déjà faite":"Marquer comme faite"}</button>`}function oi(i){const t=[];return typeof i.singleRider=="number"&&t.push(`<span class="file file--sr">SR<b>${i.singleRider}<small>min</small></b></span>`),i.premier?.prix&&t.push(`<span class="file file--pa">PA<b>${$(i.premier.prix)}</b></span>`),`<div class="ribbon ribbon--${i.kind}">
+    <div class="ribbon__etat"><span class="ribbon__libelle"><i class="lampe" aria-hidden="true"></i>${$(i.label)}</span>${t.length?`<div class="ribbon__files">${t.join("")}</div>`:""}</div>
     ${vt(i,!1)}
-  </div>`}let yt=new Map;function Xt(i){const t=A(i);return t.kind==="open"&&typeof t.wait=="number"?t.wait:t.kind==="open"?1e3:t.kind==="down"?2e3:t.kind==="unknown"?2500:3e3}const li=i=>i.fiche?.services?.singleRider===!0||typeof A(i).singleRider=="number";function ni(i){const t=A(i);return t.kind==="open"&&typeof t.singleRider=="number"?t.singleRider:t.kind==="open"?1e3:2e3+Xt(i)}function Q(){let i=c.attractions.filter(Ye);c.filters.sort==="wait"&&(i=i.map((e,o)=>({a:e,i:o,r:Xt(e)})).sort((e,o)=>e.r-o.r||e.i-o.i).map(e=>e.a)),c.filters.sort==="sr"&&(i=i.filter(li).map((e,o)=>({a:e,i:o,r:ni(e)})).sort((e,o)=>e.r-o.r||e.i-o.i).map(e=>e.a)),k("#count").textContent=`${i.length} attraction${i.length>1?"s":""} affichée${i.length>1?"s":""} sur ${c.attractions.length}`;const t=yt;yt=new Map(i.map(e=>[e.id,A(e).wait])),k("#grid").innerHTML=i.length?i.map((e,o)=>{const l=A(e),n=et(e.id),r=it(e.id);return`<article class="card${r?" card--fait":""}" style="--i:${o}" data-etat="${l.kind}">
+  </div>`}let yt=new Map;function Xt(i){const t=A(i);return t.kind==="open"&&typeof t.wait=="number"?t.wait:t.kind==="open"?1e3:t.kind==="down"?2e3:t.kind==="unknown"?2500:3e3}const li=i=>i.fiche?.services?.singleRider===!0||typeof A(i).singleRider=="number";function ni(i){const t=A(i);return t.kind==="open"&&typeof t.singleRider=="number"?t.singleRider:t.kind==="open"?1e3:2e3+Xt(i)}function Q(){let i=c.attractions.filter(Ye);c.filters.sort==="wait"&&(i=i.map((e,o)=>({a:e,i:o,r:Xt(e)})).sort((e,o)=>e.r-o.r||e.i-o.i).map(e=>e.a)),c.filters.sort==="sr"&&(i=i.filter(li).map((e,o)=>({a:e,i:o,r:ni(e)})).sort((e,o)=>e.r-o.r||e.i-o.i).map(e=>e.a)),k("#count").textContent=`${i.length} attraction${i.length>1?"s":""} affichée${i.length>1?"s":""} sur ${c.attractions.length}`;const t=yt;yt=new Map(i.map(e=>[e.id,A(e).wait])),k("#grid").innerHTML=i.length?i.map((e,o)=>{const l=A(e),n=et(e.id),r=it(e.id);return`<article class="card${r?" card--fait":""}" style="--i:${o}" data-etat="${l.kind}" data-land="${$(e.land||"")}">
           <div class="card__art${l.kind==="closed"||l.kind==="refurb"?" card__art--fanee":""}" aria-hidden="true">${Jt(e)}</div>
           ${Kt(e,n)}
           ${r?'<span class="card__fait" aria-hidden="true">Fait</span>':""}
           <div class="card__body">
-            <h2 class="card__title"><button type="button" class="card__btn" data-open="${p(e.id)}">${p(e.name)}</button></h2>
-            <p class="card__park">${p(Vt(e.park))}</p>
+            <h2 class="card__title"><button type="button" class="card__btn" data-open="${$(e.id)}">${$(e.name)}</button></h2>
+            <p class="card__park">${$(Vt(e.park))}${e.land?` · ${$(e.land)}`:""}</p>
             ${e.stub?'<span class="card__encours">Fiche en cours</span>':""}
           </div>
           ${oi(l)}
-        </article>`}).join(""):'<p class="empty">Aucune attraction ne correspond à ces critères. Modifie les filtres ou la recherche.</p>',ri(t)}function ri(i){i.size&&document.querySelectorAll(".card").forEach(t=>{const e=t.querySelector("[data-open]")?.dataset.open,o=t.querySelector(".ribbon__wait");!o||!e||!i.has(e)||i.get(e)!==yt.get(e)&&(o.classList.add("vient-de-changer"),o.addEventListener("animationend",()=>o.classList.remove("vient-de-changer"),{once:!0}))})}function Yt(){const i=k("#livebar"),t=c.age&&Date.now()-new Date(c.age).getTime()>12*6e4;i.dataset.mode=t&&c.mode!=="unavailable"?"stale":c.mode;const e=c.updatedAt?c.updatedAt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"",o=(c.failures||[]).length?` Routes essayées — ${c.failures.join(" | ")}`:"",l=c.age?`relevé ${mt(c.age)}`:"à l'instant",n={loading:"Chargement des temps d'attente…",stale:`⚠️ Attentes ${c.age?mt(c.age):""} · réseau faible, nouvel essai automatique`,live:`Attentes en direct · mises à jour ${l}, toutes les 5 min`,partial:`Temps d'attente pour une partie des attractions seulement · ${l}`,unavailable:"Temps d'attente indisponibles pour le moment, nouvel essai automatique dans 5 min."}[i.dataset.mode];i.innerHTML=`<span>${p(n)}</span><button type="button" id="refresh" aria-label="Actualiser les temps d'attente">↻</button>`}function vt(i,t){const e=i.kind==="open"&&typeof i.wait=="number"?i.wait:null,o=e===null?null:Math.min(e,120)/120*100;let l="";for(let s=15;s<120;s+=15){const d=s/120*100,a=s%30===0;l+=`<line x1="${d}" y1="${a?1:2.5}" x2="${d}" y2="6" stroke="var(--laiton)" stroke-width=".8" opacity="${a?.8:.4}"/>`}const n=o===null?"":`<svg class="attente__regle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        </article>`}).join(""):'<p class="empty">Aucune attraction ne correspond à ces critères. Modifie les filtres ou la recherche.</p>',ri(t)}function ri(i){i.size&&document.querySelectorAll(".card").forEach(t=>{const e=t.querySelector("[data-open]")?.dataset.open,o=t.querySelector(".ribbon__wait");!o||!e||!i.has(e)||i.get(e)!==yt.get(e)&&(o.classList.add("vient-de-changer"),o.addEventListener("animationend",()=>o.classList.remove("vient-de-changer"),{once:!0}))})}function Yt(){const i=k("#livebar"),t=c.age&&Date.now()-new Date(c.age).getTime()>12*6e4;i.dataset.mode=t&&c.mode!=="unavailable"?"stale":c.mode;const e=c.updatedAt?c.updatedAt.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"",o=(c.failures||[]).length?` Routes essayées — ${c.failures.join(" | ")}`:"",l=c.age?`relevé ${mt(c.age)}`:"à l'instant",n={loading:"Chargement des temps d'attente…",stale:`⚠️ Attentes ${c.age?mt(c.age):""} · réseau faible, nouvel essai automatique`,live:`Attentes en direct · mises à jour ${l}, toutes les 5 min`,partial:`Temps d'attente pour une partie des attractions seulement · ${l}`,unavailable:"Temps d'attente indisponibles pour le moment, nouvel essai automatique dans 5 min."}[i.dataset.mode];i.innerHTML=`<span>${$(n)}</span><button type="button" id="refresh" aria-label="Actualiser les temps d'attente">↻</button>`}function vt(i,t){const e=i.kind==="open"&&typeof i.wait=="number"?i.wait:null,o=e===null?null:Math.min(e,120)/120*100;let l="";for(let s=15;s<120;s+=15){const d=s/120*100,a=s%30===0;l+=`<line x1="${d}" y1="${a?1:2.5}" x2="${d}" y2="6" stroke="var(--laiton)" stroke-width=".8" opacity="${a?.8:.4}"/>`}const n=o===null?"":`<svg class="attente__regle" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
     <line x1="0" y1="6" x2="100" y2="6" stroke="var(--cuivre)" stroke-width="1.4"/>
     <line x1="0" y1="6" x2="${o.toFixed(1)}" y2="6" stroke="currentColor" stroke-width="2.6"/>
     ${l}
@@ -663,47 +663,47 @@
   </svg>`,r=e!==null?`<span class="attente__val">${e}<small>min</small></span>`:'<span class="attente__val attente__val--nul">—</span>';return`<div class="attente${t?" attente--grand":""} ribbon--${i.kind}">
     ${r}${n}
     ${!t&&e!==null?`<span class="attente__legende">d'attente</span>`:""}
-  </div>`}function mt(i){const t=Math.max(0,Math.round((Date.now()-new Date(i).getTime())/6e4));if(t<1)return"à l'instant";if(t===1)return"il y a 1 minute";if(t<60)return`il y a ${t} minutes`;const e=Math.round(t/60);return e===1?"il y a 1 heure":`il y a ${e} heures`}async function xt(){const i=k("#refresh");i&&(i.disabled=!0,i.textContent="Actualisation…");const t=await Re(c.parks,c.attractions).catch(e=>({entries:new Map,mode:"unavailable",via:"",age:null,failures:[e.message]}));c.live=t.entries,c.mode=t.mode,c.via=t.via,c.failures=t.failures||[],c.age=t.age||null,c.updatedAt=new Date,Yt(),Q(),bt(),c.openId&&Lt()}let te="distance";function bt(){const i=k("#autour"),t=k("#btn-pres");if(t&&t.setAttribute("aria-pressed",String(ft.actif)),!i)return;const e=Oe(c.attractions,A,te);i.hidden=!e,i.innerHTML=e}document.addEventListener("click",i=>{if(i.target.closest("#btn-pres")){ft.basculer();return}const t=i.target.closest("[data-autour-tri]");t&&(te=t.dataset.autourTri,bt())}),ft.surChangement(bt);const Mt={premierAccess:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',singleRider:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/></svg>',photoPass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg>',pmr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="4" r="2"/><path d="M10 7v7h6l3 6M10 11h6M7 14a5 5 0 1 0 7 6"/></svg>'};function ee(i){const t=window.waitHistory,e=i.fiche?.services?.singleRider;return!!i.disney&&!!t?.ready&&(t.curve(i.disney+":SR","j").length>0||t.curve(i.disney+":SR","w").length>0)?`<span class="svc">${Mt.singleRider}Single Rider · relevé ces derniers jours</span>`:e===!0&&t?.ready?`<span class="svc svc--partial">${Mt.singleRider}Single Rider annoncé, pas relevé récemment</span>`:at("singleRider","Single Rider",e)}let ai=null;function si(){return ai??=new Promise(i=>{if(window.parkRefurbs)return i();const t=document.createElement("script"),e=(window.carnetV||{})["/refurbs.js"];t.src=_t+"/refurbs.js"+(e?"?v="+e:""),t.onload=t.onerror=i,document.head.append(t)})}function ie(i){if(!i.disney||!window.parkRefurbs)return"";const t=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date),e=window.parkRefurbs.filter(([o,,l,n])=>o===i.disney&&(!n||n>=t)).sort((o,l)=>o[2].localeCompare(l[2]));return e.length?e.slice(0,3).map(([,,o,l,n,r])=>{const s=o<=t,d=r?s?`En ce moment${l?`, jusqu'au ${R(l)}`:""}`:`Du ${R(o)}${l?` au ${R(l)}`:""}`:s?l?`En rénovation jusqu'au ${R(l)}`:"En rénovation":`Fermera le ${R(o)}${l?`, jusqu'au ${R(l)}`:""}`;return`<div class="fermeture">🚧 <b>${p(d)}</b>${n?` · ${p(n)}`:""}<small>Calendrier des fermetures du Carnet${window.parkRefurbsMaj?`, relevé le ${R(window.parkRefurbsMaj)}`:""} · l'appli officielle fait foi</small></div>`}).join(""):""}function di(i){const t=A(i),e=t.kind==="open"&&t.wait>=45;if(!i.coords||!(["down","closed"].includes(t.kind)||e))return"";const o=wt(i)?wt:kt(i)?kt:null;if(!o)return"";const l=Math.PI/180,n=(s,d)=>{const a=Math.sin((d[0]-s[0])*l/2)**2+Math.cos(s[0]*l)*Math.cos(d[0]*l)*Math.sin((d[1]-s[1])*l/2)**2;return 2*6371e3*Math.asin(Math.sqrt(a))},r=c.attractions.filter(s=>s!==i&&s.coords&&o(s)).map(s=>{const d=A(s);if(d.kind!=="open"||typeof d.wait!="number")return null;const a=typeof d.singleRider=="number"&&d.singleRider<d.wait?d.singleRider:d.wait,f=Math.round(n(i.coords,s.coords)*1.3/75);return{x:s,file:a,sr:a!==d.wait,marche:f,total:a+f}}).filter(Boolean).filter(s=>!e||s.total+5<t.wait).sort((s,d)=>s.total-d.total).slice(0,3);return r.length?`<div class="plutot"><b>${e?"File longue ? Essaie plutôt":"En panne ? Essaie plutôt"}</b>${r.map(s=>`<a href="#${p(s.x.id)}">${p(s.x.name)} <small>· ${s.file} min${s.sr?" en Single Rider":""} · ${s.marche} min à pied</small></a>`).join("")}</div>`:""}function at(i,t,e){let o="svc svc--unknown",l=`${t} : à confirmer`;return e===!0?(o="svc",l=t):e===!1?(o="svc svc--no",l=t):e==="transfer"&&(o="svc svc--partial",l="Accessible PMR avec transfert"),`<span class="${o}">${Mt[i]}${p(l)}</span>`}function oe(i){const t=A(i),e=l=>new Date(l).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),o=[];return typeof t.singleRider=="number"?o.push(`<div class="file2"><span class="file2__nom">Single Rider</span><span class="file2__val">${t.singleRider}<small> min</small></span>
+  </div>`}function mt(i){const t=Math.max(0,Math.round((Date.now()-new Date(i).getTime())/6e4));if(t<1)return"à l'instant";if(t===1)return"il y a 1 minute";if(t<60)return`il y a ${t} minutes`;const e=Math.round(t/60);return e===1?"il y a 1 heure":`il y a ${e} heures`}async function xt(){const i=k("#refresh");i&&(i.disabled=!0,i.textContent="Actualisation…");const t=await Re(c.parks,c.attractions).catch(e=>({entries:new Map,mode:"unavailable",via:"",age:null,failures:[e.message]}));c.live=t.entries,c.mode=t.mode,c.via=t.via,c.failures=t.failures||[],c.age=t.age||null,c.updatedAt=new Date,Yt(),Q(),bt(),c.openId&&Lt()}let te="distance";function bt(){const i=k("#autour"),t=k("#btn-pres");if(t&&t.setAttribute("aria-pressed",String(ft.actif)),!i)return;const e=Oe(c.attractions,A,te);i.hidden=!e,i.innerHTML=e}document.addEventListener("click",i=>{if(i.target.closest("#btn-pres")){ft.basculer();return}const t=i.target.closest("[data-autour-tri]");t&&(te=t.dataset.autourTri,bt())}),ft.surChangement(bt);const Mt={premierAccess:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',singleRider:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-5 4-8 8-8s8 3 8 8"/></svg>',photoPass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg>',pmr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="4" r="2"/><path d="M10 7v7h6l3 6M10 11h6M7 14a5 5 0 1 0 7 6"/></svg>'};function ee(i){const t=window.waitHistory,e=i.fiche?.services?.singleRider;return!!i.disney&&!!t?.ready&&(t.curve(i.disney+":SR","j").length>0||t.curve(i.disney+":SR","w").length>0)?`<span class="svc">${Mt.singleRider}Single Rider · relevé ces derniers jours</span>`:e===!0&&t?.ready?`<span class="svc svc--partial">${Mt.singleRider}Single Rider annoncé, pas relevé récemment</span>`:at("singleRider","Single Rider",e)}let ai=null;function si(){return ai??=new Promise(i=>{if(window.parkRefurbs)return i();const t=document.createElement("script"),e=(window.carnetV||{})["/refurbs.js"];t.src=_t+"/refurbs.js"+(e?"?v="+e:""),t.onload=t.onerror=i,document.head.append(t)})}function ie(i){if(!i.disney||!window.parkRefurbs)return"";const t=new Intl.DateTimeFormat("fr-CA",{timeZone:"Europe/Paris"}).format(new Date),e=window.parkRefurbs.filter(([o,,l,n])=>o===i.disney&&(!n||n>=t)).sort((o,l)=>o[2].localeCompare(l[2]));return e.length?e.slice(0,3).map(([,,o,l,n,r])=>{const s=o<=t,d=r?s?`En ce moment${l?`, jusqu'au ${R(l)}`:""}`:`Du ${R(o)}${l?` au ${R(l)}`:""}`:s?l?`En rénovation jusqu'au ${R(l)}`:"En rénovation":`Fermera le ${R(o)}${l?`, jusqu'au ${R(l)}`:""}`;return`<div class="fermeture">🚧 <b>${$(d)}</b>${n?` · ${$(n)}`:""}<small>Calendrier des fermetures du Carnet${window.parkRefurbsMaj?`, relevé le ${R(window.parkRefurbsMaj)}`:""} · l'appli officielle fait foi</small></div>`}).join(""):""}function di(i){const t=A(i),e=t.kind==="open"&&t.wait>=45;if(!i.coords||!(["down","closed"].includes(t.kind)||e))return"";const o=wt(i)?wt:kt(i)?kt:null;if(!o)return"";const l=Math.PI/180,n=(s,d)=>{const a=Math.sin((d[0]-s[0])*l/2)**2+Math.cos(s[0]*l)*Math.cos(d[0]*l)*Math.sin((d[1]-s[1])*l/2)**2;return 2*6371e3*Math.asin(Math.sqrt(a))},r=c.attractions.filter(s=>s!==i&&s.coords&&o(s)).map(s=>{const d=A(s);if(d.kind!=="open"||typeof d.wait!="number")return null;const a=typeof d.singleRider=="number"&&d.singleRider<d.wait?d.singleRider:d.wait,f=Math.round(n(i.coords,s.coords)*1.3/75);return{x:s,file:a,sr:a!==d.wait,marche:f,total:a+f}}).filter(Boolean).filter(s=>!e||s.total+5<t.wait).sort((s,d)=>s.total-d.total).slice(0,3);return r.length?`<div class="plutot"><b>${e?"File longue ? Essaie plutôt":"En panne ? Essaie plutôt"}</b>${r.map(s=>`<a href="#${$(s.x.id)}">${$(s.x.name)} <small>· ${s.file} min${s.sr?" en Single Rider":""} · ${s.marche} min à pied</small></a>`).join("")}</div>`:""}function at(i,t,e){let o="svc svc--unknown",l=`${t} : à confirmer`;return e===!0?(o="svc",l=t):e===!1?(o="svc svc--no",l=t):e==="transfer"&&(o="svc svc--partial",l="Accessible PMR avec transfert"),`<span class="${o}">${Mt[i]}${$(l)}</span>`}function oe(i){const t=A(i),e=l=>new Date(l).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),o=[];return typeof t.singleRider=="number"?o.push(`<div class="file2"><span class="file2__nom">Single Rider</span><span class="file2__val">${t.singleRider}<small> min</small></span>
       <span class="file2__note">File isolée, un siège à la fois</span></div>`):t.kind==="open"&&o.push(`<div class="file2 file2--vide"><span class="file2__nom">Single Rider</span><span class="file2__val">—</span>
-      <span class="file2__note">Non relevée en ce moment</span></div>`),t.premier?.prix?o.push(`<div class="file2"><span class="file2__nom">Premier Access</span><span class="file2__val">${p(t.premier.prix)}</span>
+      <span class="file2__note">Non relevée en ce moment</span></div>`),t.premier?.prix?o.push(`<div class="file2"><span class="file2__nom">Premier Access</span><span class="file2__val">${$(t.premier.prix)}</span>
       <span class="file2__note">${t.premier.debut?`Retour entre ${e(t.premier.debut)} et ${e(t.premier.fin)}`:"Créneau de retour non communiqué"}</span></div>`):t.kind==="open"&&o.push(`<div class="file2 file2--vide"><span class="file2__nom">Premier Access</span><span class="file2__val">—</span>
       <span class="file2__note">Épuisé ou non proposé aujourd'hui</span></div>`),`<div class="live">
-    <div class="live__principal">${vt(t,!0)}<div class="live__status ribbon--${t.kind}"><span class="ribbon__libelle"><i class="lampe" aria-hidden="true"></i>${p(t.label)}</span></div></div>
+    <div class="live__principal">${vt(t,!0)}<div class="live__status ribbon--${t.kind}"><span class="ribbon__libelle"><i class="lampe" aria-hidden="true"></i>${$(t.label)}</span></div></div>
     ${o.length?`<div class="live__files">${o.join("")}</div>`:""}
   </div>`}function Lt(){const i=c.attractions.find(n=>n.id===c.openId),t=k("#fiche-live");i&&t&&(t.innerHTML=oe(i)+di(i));const e=k("#fiche-sr");i&&e&&(e.innerHTML=ee(i));const o=k("#fiche-habitude");i&&o&&(o.innerHTML=Ot(i));const l=k("#fiche-meta");l&&(l.textContent=c.mode==="unavailable"?"Temps d'attente non disponibles.":c.mode==="loading"?"":`ThemeParks.wiki · ${c.age?`relevé ${mt(c.age)}`:"en direct"}`)}function ci(i){const t=i.visitors,e=t?`
     <div class="chronicle">
       <h3>Ce qu'en disent les visiteurs</h3>
-      <p>${p(t.summary)}</p>
+      <p>${$(t.summary)}</p>
       <div class="pros-cons">
-        <div class="pros"><h4>Ce qui revient en bien</h4><ul>${t.praise.map(l=>`<li>${p(l)}</li>`).join("")}</ul></div>
-        <div class="cons"><h4>Ce qui revient en mal</h4><ul>${t.gripes.map(l=>`<li>${p(l)}</li>`).join("")}</ul></div>
+        <div class="pros"><h4>Ce qui revient en bien</h4><ul>${t.praise.map(l=>`<li>${$(l)}</li>`).join("")}</ul></div>
+        <div class="cons"><h4>Ce qui revient en mal</h4><ul>${t.gripes.map(l=>`<li>${$(l)}</li>`).join("")}</ul></div>
       </div>
-      ${t.tip?`<p class="tip"><strong>À retenir</strong> ${p(t.tip)}</p>`:""}
+      ${t.tip?`<p class="tip"><strong>À retenir</strong> ${$(t.tip)}</p>`:""}
       <p class="note">Synthèse des avis publics en ligne, rédigée pour ce site. Aucun avis n'est reproduit.</p>
     </div>`:"",o=i.review?`
     <div class="chronicle">
       <h3>L'avis du chroniqueur</h3>
-      <p>${p(i.review.text)}</p>
+      <p>${$(i.review.text)}</p>
       <div class="pros-cons">
-        <div class="pros"><h4>Points forts</h4><ul>${i.review.pros.map(l=>`<li>${p(l)}</li>`).join("")}</ul></div>
-        <div class="cons"><h4>Points faibles</h4><ul>${i.review.cons.map(l=>`<li>${p(l)}</li>`).join("")}</ul></div>
+        <div class="pros"><h4>Points forts</h4><ul>${i.review.pros.map(l=>`<li>${$(l)}</li>`).join("")}</ul></div>
+        <div class="cons"><h4>Points faibles</h4><ul>${i.review.cons.map(l=>`<li>${$(l)}</li>`).join("")}</ul></div>
       </div>
     </div>`:"";return`
     ${e}
     ${o}
-`}const _t=location.hostname.endsWith("github.io")?"https://carnet-parc-alexandre.alexandre-207cc.workers.dev":"";let hi=null;function le(){const i=t=>new Promise(e=>{const o=document.createElement("script"),l=(window.carnetV||{})[t];o.src=_t+t+(l?"?v="+l:""),o.onload=o.onerror=e,document.head.append(o)});return hi??=Promise.all([i("/mes-cliches.js"),i("/mes-photos.js"),i("/mes-galeries.js")])}function $i(i){return(window.mesGaleries?.pour(i.name)||[]).map(t=>({type:"moi",src:_t+t.src,caption:"Ma photo"+(t.date?" · "+window.mesGaleries.date(t.date):""),credit:"A. Lalevee"}))}function jt(i){const t=$i(i),e=(i.images||[]).map(n=>({type:"img",src:n.src,caption:n.caption||i.name,credit:n.credit})),o=(i.gallery||[]).map(n=>({type:"poster",variant:n.variant,caption:n.caption})),l=c.art&&c.art[i.id]?[{type:"illu",caption:"Illustration"}]:[];return[...t,...l,...e,...o]}function ne(i,t,e){return t.type==="moi"?e?`<img src="${p(t.src)}-1600.webp" alt="${p(t.caption)}">`:`<img src="${p(t.src)}-400.webp" srcset="${p(t.src)}-400.webp 400w, ${p(t.src)}-800.webp 800w" sizes="(max-width: 620px) 45vw, 220px" alt="${p(t.caption)}" loading="lazy">`:t.type==="img"?`<img src="${p(t.src)}" alt="${p(t.caption)}" data-fallback="1">`:t.type==="illu"?`<div class="illu">${c.art[i.id]}</div>`:Wt(i,t.variant)}let pi=null;function gi(){return pi??=fetch("illustrations/index.json").then(i=>i.ok?i.json():{}).then(i=>{c.art=i||{}}).catch(()=>{})}function re(i,t){return t.map((e,o)=>`<button type="button" class="thumb" data-lightbox="${o}"><div class="thumb__art">${ne(i,e)}</div><span class="cap">${p(e.caption)}</span></button>`).join("")}function ae(i){gi(),le().then(()=>{const n=c.attractions.find(d=>d.id===i),r=k("#fiche .gallery");if(c.openId!==i||!n||!r)return;const s=jt(n);r.children.length!==s.length&&(r.innerHTML=re(n,s))});const t=c.attractions.find(n=>n.id===i);if(!t)return;c.openId=i;const e=t.fiche,o=k("#fiche"),l=jt(t);o.innerHTML=`
+`}const _t=location.hostname.endsWith("github.io")?"https://carnet-parc-alexandre.alexandre-207cc.workers.dev":"";let hi=null;function le(){const i=t=>new Promise(e=>{const o=document.createElement("script"),l=(window.carnetV||{})[t];o.src=_t+t+(l?"?v="+l:""),o.onload=o.onerror=e,document.head.append(o)});return hi??=Promise.all([i("/mes-cliches.js"),i("/mes-photos.js"),i("/mes-galeries.js")])}function $i(i){return(window.mesGaleries?.pour(i.name)||[]).map(t=>({type:"moi",src:_t+t.src,caption:"Ma photo"+(t.date?" · "+window.mesGaleries.date(t.date):""),credit:"A. Lalevee"}))}function jt(i){const t=$i(i),e=(i.images||[]).map(n=>({type:"img",src:n.src,caption:n.caption||i.name,credit:n.credit})),o=(i.gallery||[]).map(n=>({type:"poster",variant:n.variant,caption:n.caption})),l=c.art&&c.art[i.id]?[{type:"illu",caption:"Illustration"}]:[];return[...t,...l,...e,...o]}function ne(i,t,e){return t.type==="moi"?e?`<img src="${$(t.src)}-1600.webp" alt="${$(t.caption)}">`:`<img src="${$(t.src)}-400.webp" srcset="${$(t.src)}-400.webp 400w, ${$(t.src)}-800.webp 800w" sizes="(max-width: 620px) 45vw, 220px" alt="${$(t.caption)}" loading="lazy">`:t.type==="img"?`<img src="${$(t.src)}" alt="${$(t.caption)}" data-fallback="1">`:t.type==="illu"?`<div class="illu">${c.art[i.id]}</div>`:Wt(i,t.variant)}let pi=null;function gi(){return pi??=fetch("illustrations/index.json").then(i=>i.ok?i.json():{}).then(i=>{c.art=i||{}}).catch(()=>{})}function re(i,t){return t.map((e,o)=>`<button type="button" class="thumb" data-lightbox="${o}"><div class="thumb__art">${ne(i,e)}</div><span class="cap">${$(e.caption)}</span></button>`).join("")}function ae(i){gi(),le().then(()=>{const n=c.attractions.find(d=>d.id===i),r=k("#fiche .gallery");if(c.openId!==i||!n||!r)return;const s=jt(n);r.children.length!==s.length&&(r.innerHTML=re(n,s))});const t=c.attractions.find(n=>n.id===i);if(!t)return;c.openId=i;const e=t.fiche,o=k("#fiche"),l=jt(t);o.innerHTML=`
     <div class="fiche__bar">
       <button type="button" class="fiche__back" data-close>
         <span aria-hidden="true">←</span> Toutes les attractions
       </button>
-      <span class="fiche__bar-nom">${p(t.name)}</span>
+      <span class="fiche__bar-nom">${$(t.name)}</span>
     </div>
     <div class="fiche__head">
-      <div class="fiche__art${["closed","refurb"].includes(A(t).kind)?" card__art--fanee":""}" role="img" aria-label="Illustration de ${p(t.name)}">${Jt(t,!0)}</div>
+      <div class="fiche__art${["closed","refurb"].includes(A(t).kind)?" card__art--fanee":""}" role="img" aria-label="Illustration de ${$(t.name)}">${Jt(t,!0)}</div>
       <div>
-        <p class="fiche__kicker"><span class="tag tag--land">${p(t.land)}</span><span class="tag tag--park">${p(Vt(t.park))}</span></p>
-        <h2 class="fiche__title" id="fiche-title">${p(t.name)}</h2>
-        <p class="fiche__tagline">${p(t.tagline)}</p>
+        <p class="fiche__kicker"><span class="tag tag--land">${$(t.land)}</span><span class="tag tag--park">${$(Vt(t.park))}</span></p>
+        <h2 class="fiche__title" id="fiche-title">${$(t.name)}</h2>
+        <p class="fiche__tagline">${$(t.tagline)}</p>
         <div id="fiche-fermeture">${ie(t)}</div>
         <div id="fiche-live">${oe(t)}</div>
         <div class="carnet">${fe(t)}</div>
@@ -717,14 +717,14 @@
        <div class="ticket__main">
         <div class="ticket__head"><span>Programme de l'attraction</span><b>E-Ticket</b></div>
         <dl class="ticket__rows">
-          <div class="ticket__row"><dt>Date d'ouverture</dt><dd>${p(e.opening.label)}</dd></div>
-          <div class="ticket__row"><dt>Constructeur</dt><dd>${p(e.builder)}</dd></div>
-          <div class="ticket__row"><dt>Type d'attraction</dt><dd>${p(e.type)}</dd></div>
-          <div class="ticket__row"><dt>Système de transport</dt><dd>${p(e.transport)}</dd></div>
-          <div class="ticket__row"><dt>Durée du tour</dt><dd>${p(e.duration)}</dd></div>
-          <div class="ticket__row"><dt>Taille minimale</dt><dd>${p(e.minHeight.label)}</dd></div>
-          <div class="ticket__row ticket__row--wide"><dt>Capacité</dt><dd>${p(e.capacity)}</dd></div>
-          ${Object.entries(e.extra||{}).map(([n,r])=>`<div class="ticket__row"><dt>${p(n)}</dt><dd>${p(r)}</dd></div>`).join("")}
+          <div class="ticket__row"><dt>Date d'ouverture</dt><dd>${$(e.opening.label)}</dd></div>
+          <div class="ticket__row"><dt>Constructeur</dt><dd>${$(e.builder)}</dd></div>
+          <div class="ticket__row"><dt>Type d'attraction</dt><dd>${$(e.type)}</dd></div>
+          <div class="ticket__row"><dt>Système de transport</dt><dd>${$(e.transport)}</dd></div>
+          <div class="ticket__row"><dt>Durée du tour</dt><dd>${$(e.duration)}</dd></div>
+          <div class="ticket__row"><dt>Taille minimale</dt><dd>${$(e.minHeight.label)}</dd></div>
+          <div class="ticket__row ticket__row--wide"><dt>Capacité</dt><dd>${$(e.capacity)}</dd></div>
+          ${Object.entries(e.extra||{}).map(([n,r])=>`<div class="ticket__row"><dt>${$(n)}</dt><dd>${$(r)}</dd></div>`).join("")}
           <div class="ticket__row ticket__row--wide"><dt>Services</dt><dd><div class="services">
             ${at("premierAccess","Disney Premier Access",e.services.premierAccess)}
             <span id="fiche-sr">${ee(t)}</span>
@@ -746,12 +746,12 @@
 
     ${t.history||t.synopsis?`<section class="section" aria-labelledby="h-story">
       <h3 class="section__title rule" id="h-story"><span>L'histoire et le synopsis</span></h3>
-      <div class="prose">${t.history?`<p>${p(t.history)}</p>`:""}${t.synopsis?`<p>${p(t.synopsis)}</p>`:""}</div>
+      <div class="prose">${t.history?`<p>${$(t.history)}</p>`:""}${t.synopsis?`<p>${$(t.synopsis)}</p>`:""}</div>
     </section>`:`<section class="section"><p class="empty">Fiche en cours de rédaction : l'histoire, le synopsis et les anecdotes seront ajoutés.</p></section>`}
 
     ${t.secrets&&t.secrets.length?`<section class="section" aria-labelledby="h-secrets">
       <h3 class="section__title rule" id="h-secrets"><span>Les secrets des Imagineers</span></h3>
-      <div class="parchment"><ol>${t.secrets.map(n=>`<li>${p(n)}</li>`).join("")}</ol></div>
+      <div class="parchment"><ol>${t.secrets.map(n=>`<li>${$(n)}</li>`).join("")}</ol></div>
     </section>`:""}
 
     ${l.length?`<section class="section" aria-labelledby="h-gal">
@@ -766,11 +766,11 @@
       <div class="reviews" id="reviews">${ci(t)}</div>
     </section>`:""}
 
-    ${(t.sources||[]).length?`<div class="sources"><strong>Sources</strong><ul>${(t.sources||[]).map(n=>`<li><a href="${p(n)}" target="_blank" rel="noopener">${p(n)}</a></li>`).join("")}</ul></div>`:""}`,he(o,t),Lt(),Ue().then(()=>{const n=k("#fiche-semaine");c.openId===i&&n&&(n.innerHTML=Gt(t))}),si().then(()=>{const n=k("#fiche-fermeture");c.openId===i&&n&&(n.innerHTML=ie(t))}),ce("fiche");try{location.hash!=="#"+i&&(location.hash=i)}catch{}}function se(i){document.documentElement.scrollTop=i,document.body.scrollTop=i}let de=0;function ce(i){const t=k("#vue-liste"),e=k("#fiche");i==="fiche"&&e.hidden&&(de=window.scrollY);const o=i==="fiche",l=o?0:de,n=()=>{t.hidden=o,e.hidden=!o,document.body.classList.toggle("vue-fiche",o),se(l)};document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches?document.startViewTransition(n).updateCallbackDone.then(()=>se(l)).catch(()=>{}):n()}function he(i,t){i.querySelectorAll("img[data-fallback]").forEach(e=>{e.addEventListener("error",()=>{e.replaceWith(Object.assign(document.createElement("div"),{innerHTML:Wt(t)}).firstElementChild)},{once:!0})})}function $e(){k("#fiche").hidden||(c.openId=null,ce("liste"))}function pe(){location.hash?history.back():$e()}let S={id:null,i:0};function st(i,t){const e=c.attractions.find(r=>r.id===i),o=jt(e);S={id:i,i:(t+o.length)%o.length};const l=o[S.i],n=k("#lightbox");n.innerHTML=`
-    <div class="lightbox__top"><strong>${p(e.name)} · ${S.i+1}/${o.length}</strong><button type="button" class="fiche__close" style="float:none;position:static;margin:0" data-lb-close>Fermer ✕</button></div>
+    ${(t.sources||[]).length?`<div class="sources"><strong>Sources</strong><ul>${(t.sources||[]).map(n=>`<li><a href="${$(n)}" target="_blank" rel="noopener">${$(n)}</a></li>`).join("")}</ul></div>`:""}`,he(o,t),Lt(),Ue().then(()=>{const n=k("#fiche-semaine");c.openId===i&&n&&(n.innerHTML=Gt(t))}),si().then(()=>{const n=k("#fiche-fermeture");c.openId===i&&n&&(n.innerHTML=ie(t))}),ce("fiche");try{location.hash!=="#"+i&&(location.hash=i)}catch{}}function se(i){document.documentElement.scrollTop=i,document.body.scrollTop=i}let de=0;function ce(i){const t=k("#vue-liste"),e=k("#fiche");i==="fiche"&&e.hidden&&(de=window.scrollY);const o=i==="fiche",l=o?0:de,n=()=>{t.hidden=o,e.hidden=!o,document.body.classList.toggle("vue-fiche",o),se(l)};document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches?document.startViewTransition(n).updateCallbackDone.then(()=>se(l)).catch(()=>{}):n()}function he(i,t){i.querySelectorAll("img[data-fallback]").forEach(e=>{e.addEventListener("error",()=>{e.replaceWith(Object.assign(document.createElement("div"),{innerHTML:Wt(t)}).firstElementChild)},{once:!0})})}function $e(){k("#fiche").hidden||(c.openId=null,ce("liste"))}function pe(){location.hash?history.back():$e()}let S={id:null,i:0};function st(i,t){const e=c.attractions.find(r=>r.id===i),o=jt(e);S={id:i,i:(t+o.length)%o.length};const l=o[S.i],n=k("#lightbox");n.innerHTML=`
+    <div class="lightbox__top"><strong>${$(e.name)} · ${S.i+1}/${o.length}</strong><button type="button" class="fiche__close" style="float:none;position:static;margin:0" data-lb-close>Fermer ✕</button></div>
     <div class="lightbox__stage">
       <button type="button" class="lightbox__btn" data-lb="-1" aria-label="Image précédente">‹</button>
       <div class="lightbox__img">${ne(e,l,!0)}</div>
       <button type="button" class="lightbox__btn" data-lb="1" aria-label="Image suivante">›</button>
     </div>
-    <p class="lightbox__cap">${p(l.caption)}${l.credit?` · ${p(l.credit)}`:""}</p>`,he(n,e),n.open||n.showModal()}function ge(i){const t=A(i),e={};return i.coords&&(e.lat=i.coords[0],e.lng=i.coords[1]),t.kind==="open"&&typeof t.wait=="number"&&(e.wait=t.wait),e}function fe(i){return Kt(i,et(i.id)).replace('class="epingle','class="epingle epingle--plat')+ii(i)+(i.coords&&window.itinerary?window.itinerary.button("a",i.name):"")+(window.journal?window.journal.button("a",i.name,ge(i)):"")}function At(){const i=c.attractions.find(e=>e.id===c.openId),t=k("#fiche .carnet");!i||!t||(t.innerHTML=fe(i))}function fi(){document.addEventListener("click",i=>{const t=i.target,e=t.closest("[data-group]");if(e){const{group:d,id:a}=e.dataset;if(d==="envie"&&a!=="all"){const f=nt(c.filters),w=f.indexOf(a);w>=0?f.splice(w,1):f.push(a),c.filters.envie=f.length?Ut.map(u=>u.id).filter(u=>f.includes(u)).join(","):"all"}else c.filters[d]=a;J(),Q();return}const o=t.closest("[data-epingler]");if(o){Ie(o.dataset.epingler),J(),Q(),c.openId&&At();return}const l=t.closest("[data-fait]");if(l){const d=Bt(l.dataset.fait),a=c.attractions.find(f=>f.id===l.dataset.fait);a&&window.journal&&(d?window.journal.add("a",a.name,ge(a)):window.journal.remove("a",a.name)),J(),Q(),At();return}if(t.closest("[data-vider-parcours]")){De(),J(),Q();return}const n=t.closest("[data-open]");if(n)return ae(n.dataset.open);if(t.closest("#refresh"))return xt();if(t.closest("[data-close]"))return pe();const r=t.closest("[data-lightbox]");if(r)return st(c.openId,Number(r.dataset.lightbox));if(t.closest("[data-lb-close]"))return k("#lightbox").close();const s=t.closest("[data-lb]");if(s)return st(S.id,S.i+Number(s.dataset.lb));t.tagName==="DIALOG"&&t.close()}),document.addEventListener("keydown",i=>{if(k("#lightbox").open){i.key==="ArrowRight"&&st(S.id,S.i+1),i.key==="ArrowLeft"&&st(S.id,S.i-1);return}i.key==="Escape"&&!k("#fiche").hidden&&pe()}),k("#search").addEventListener("input",i=>{c.filters.q=i.target.value.trim(),Q()}),k("#fiche").addEventListener("close",()=>{c.openId=null;try{location.hash&&history.replaceState(null,"",location.pathname+location.search)}catch{try{location.hash=""}catch{}}}),window.addEventListener("hashchange",ue)}function ue(){const i=decodeURIComponent(location.hash.slice(1));i&&c.attractions.some(t=>t.id===i)?c.openId!==i&&ae(i):i||$e()}async function ui(){le();try{const i=document.getElementById("app-data");let t;if(window.__CHRONIQUES_DATA__)t=window.__CHRONIQUES_DATA__;else if(i)t=JSON.parse(i.textContent);else{const e=await fetch(G.DATA_URL,{cache:"no-cache"});if(!e.ok)throw new Error("HTTP "+e.status);t=await e.json()}c.parks=t.parks,c.attractions=t.attractions,He(c.attractions),c.art={}}catch(i){k("#grid").innerHTML=`<p class="empty">Impossible de charger les attractions (${p(i.message)}). Sers le site via un serveur web local plutôt qu'en ouvrant le fichier directement.</p>`;return}try{history.scrollRestoration="manual"}catch{}J(),fi(),Yt(),Q(),ue();try{document.documentElement.classList.toggle("eco",localStorage.getItem("carnet-eco-v1")==="1")}catch{}window.journal?.onChange(i=>{let t=!1;for(const e of i[window.journal.today()]||[]){const o=e.k==="a"&&c.attractions.find(l=>l.name===e.name);o&&!it(o.id)&&(Bt(o.id),t=!0)}t&&(J(),Q()),c.openId&&At()}),window.waitHistory?.onChange(()=>{c.openId&&Lt()}),window.waitHistory?.load(),setInterval(()=>{document.hidden||window.waitHistory?.load()},5*6e4),Ne(),xt(),setInterval(xt,G.REFRESH_MS)}ui()})();
+    <p class="lightbox__cap">${$(l.caption)}${l.credit?` · ${$(l.credit)}`:""}</p>`,he(n,e),n.open||n.showModal()}function ge(i){const t=A(i),e={};return i.coords&&(e.lat=i.coords[0],e.lng=i.coords[1]),t.kind==="open"&&typeof t.wait=="number"&&(e.wait=t.wait),e}function fe(i){return Kt(i,et(i.id)).replace('class="epingle','class="epingle epingle--plat')+ii(i)+(i.coords&&window.itinerary?window.itinerary.button("a",i.name):"")+(window.journal?window.journal.button("a",i.name,ge(i)):"")}function At(){const i=c.attractions.find(e=>e.id===c.openId),t=k("#fiche .carnet");!i||!t||(t.innerHTML=fe(i))}function fi(){document.addEventListener("click",i=>{const t=i.target,e=t.closest("[data-group]");if(e){const{group:d,id:a}=e.dataset;if(d==="envie"&&a!=="all"){const f=nt(c.filters),w=f.indexOf(a);w>=0?f.splice(w,1):f.push(a),c.filters.envie=f.length?Ut.map(u=>u.id).filter(u=>f.includes(u)).join(","):"all"}else c.filters[d]=a;J(),Q();return}const o=t.closest("[data-epingler]");if(o){Ie(o.dataset.epingler),J(),Q(),c.openId&&At();return}const l=t.closest("[data-fait]");if(l){const d=Bt(l.dataset.fait),a=c.attractions.find(f=>f.id===l.dataset.fait);a&&window.journal&&(d?window.journal.add("a",a.name,ge(a)):window.journal.remove("a",a.name)),J(),Q(),At();return}if(t.closest("[data-vider-parcours]")){De(),J(),Q();return}const n=t.closest("[data-open]");if(n)return ae(n.dataset.open);if(t.closest("#refresh"))return xt();if(t.closest("[data-close]"))return pe();const r=t.closest("[data-lightbox]");if(r)return st(c.openId,Number(r.dataset.lightbox));if(t.closest("[data-lb-close]"))return k("#lightbox").close();const s=t.closest("[data-lb]");if(s)return st(S.id,S.i+Number(s.dataset.lb));t.tagName==="DIALOG"&&t.close()}),document.addEventListener("keydown",i=>{if(k("#lightbox").open){i.key==="ArrowRight"&&st(S.id,S.i+1),i.key==="ArrowLeft"&&st(S.id,S.i-1);return}i.key==="Escape"&&!k("#fiche").hidden&&pe()}),k("#search").addEventListener("input",i=>{c.filters.q=i.target.value.trim(),Q()}),k("#fiche").addEventListener("close",()=>{c.openId=null;try{location.hash&&history.replaceState(null,"",location.pathname+location.search)}catch{try{location.hash=""}catch{}}}),window.addEventListener("hashchange",ue)}function ue(){const i=decodeURIComponent(location.hash.slice(1));i&&c.attractions.some(t=>t.id===i)?c.openId!==i&&ae(i):i||$e()}async function ui(){le();try{const i=document.getElementById("app-data");let t;if(window.__CHRONIQUES_DATA__)t=window.__CHRONIQUES_DATA__;else if(i)t=JSON.parse(i.textContent);else{const e=await fetch(G.DATA_URL,{cache:"no-cache"});if(!e.ok)throw new Error("HTTP "+e.status);t=await e.json()}c.parks=t.parks,c.attractions=t.attractions,He(c.attractions),c.art={}}catch(i){k("#grid").innerHTML=`<p class="empty">Impossible de charger les attractions (${$(i.message)}). Sers le site via un serveur web local plutôt qu'en ouvrant le fichier directement.</p>`;return}try{history.scrollRestoration="manual"}catch{}J(),fi(),Yt(),Q(),ue();try{document.documentElement.classList.toggle("eco",localStorage.getItem("carnet-eco-v1")==="1")}catch{}window.journal?.onChange(i=>{let t=!1;for(const e of i[window.journal.today()]||[]){const o=e.k==="a"&&c.attractions.find(l=>l.name===e.name);o&&!it(o.id)&&(Bt(o.id),t=!0)}t&&(J(),Q()),c.openId&&At()}),window.waitHistory?.onChange(()=>{c.openId&&Lt()}),window.waitHistory?.load(),setInterval(()=>{document.hidden||window.waitHistory?.load()},5*6e4),Ne(),xt(),setInterval(xt,G.REFRESH_MS)}ui()})();

@@ -233,13 +233,13 @@ function renderGrid() {
     ? list.map((a, i) => {
         const st = statusOf(a);
         const epingle = estEpingle(a.id), fait = estFait(a.id);
-        return `<article class="card${fait ? ' card--fait' : ''}" style="--i:${i}" data-etat="${st.kind}">
+        return `<article class="card${fait ? ' card--fait' : ''}" style="--i:${i}" data-etat="${st.kind}" data-land="${esc(a.land || '')}">
           <div class="card__art${st.kind === 'closed' || st.kind === 'refurb' ? ' card__art--fanee' : ''}" aria-hidden="true">${visuel(a)}</div>
           ${epinglerBtn(a, epingle)}
           ${fait ? '<span class="card__fait" aria-hidden="true">Fait</span>' : ''}
           <div class="card__body">
             <h2 class="card__title"><button type="button" class="card__btn" data-open="${esc(a.id)}">${esc(a.name)}</button></h2>
-            <p class="card__park">${esc(parkName(a.park))}</p>
+            <p class="card__park">${esc(parkName(a.park))}${a.land ? ` · ${esc(a.land)}` : ''}</p>
             ${a.stub ? '<span class="card__encours">Fiche en cours</span>' : ''}
           </div>
           ${ribbonHTML(st)}
