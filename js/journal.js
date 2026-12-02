@@ -28,9 +28,12 @@
       const j = today(), l = (d[j] || []).slice().sort((a, b) => a.t - b.t), att = l.filter(e => e.k === 'a');
       let m = 0, prev = null;
       for (const e of l) if (e.lat != null) { if (prev) { const r = Math.PI / 180, h = Math.sin((e.lat - prev.lat) * r / 2) ** 2 + Math.cos(prev.lat * r) * Math.cos(e.lat * r) * Math.sin((e.lng - prev.lng) * r / 2) ** 2; m += 2 * 6371000 * Math.asin(Math.sqrt(h)) * 1.3; } prev = e; }
-      fetch('/api/push/journal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jour: j, attractions: att.length, repas: l.filter(e => e.k === 'd').length, file: att.reduce((s, e) => s + (e.wait || 0), 0), km: m / 1000, top: att.length ? att[att.length - 1].name : '' }), keepalive: true }).catch(() => {});
+      fetch('/api/push/journal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jour: j, attractions: att.length, repas: l.filter(e => e.k === 'd').length, file: att.reduce((s, e) => s + (e.wait || 0), 0), km: m / 1000, top: att.length ? att[att.length - 1].name : '', sr: att.filter(e => e.sr).length }), keepalive: true }).catch(() => {});
     }, 15000);
   }
+  // Journées hors bilan (ex. visite avant le pass) : gardées dans le journal,
+  // écartées des bilans, records et de la rentabilité du pass.
+  const horsBilan = () => { try { return JSON.parse(localStorage.getItem('carnet-hors-bilan-v1')) || []; } catch { return []; } };
   const fold = v => String(v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9]+/g, ' ').trim();
   const match = (e, kind, name) => e.k === kind && fold(e.name) === fold(name);
 
@@ -100,5 +103,8 @@
   }, true);
   addEventListener('storage', e => { if (e.key === KEY) refreshButtons(); });
 
-  window.journal = { KEY, today, has, add, remove, toggle, button, days: read, onChange(fn) { listeners.add(fn); } };
+  // bilan() : les journées qui comptent dans les bilans ; horsBilan(jour) : écartée ?
+  // Le chrono de file (file.js) écrit directement : le résumé du soir suit quand même.
+  addEventListener('storage', e => { if (e.key === KEY) envoyerResume(read()); });
+  window.journal = { KEY, today, has, add, remove, toggle, button, days: read, bilan: () => { const d = read(), h = horsBilan(); for (const j of h) delete d[j]; return d; }, horsBilan: j => horsBilan().includes(j), onChange(fn) { listeners.add(fn); } };
 })();

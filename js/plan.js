@@ -248,3 +248,39 @@ export function habitudeSection(a) {
       <div id="fiche-habitude">${habitudeHTML(a)}</div>
     </section>`;
 }
+
+
+/* ---------- Meilleur moment de visite, jour par jour ----------
+   Tableau jours × heures de l'attente moyenne (Single Rider compris quand il
+   est plus court), sur toutes les journées archivées par le Carnet
+   (/api/attentes/semaine, recalculé une fois par jour). */
+let semaine = null, semainePret = null;
+export function chargerSemaine() {
+  return semainePret ??= fetch(location.hostname.endsWith('github.io') ? 'https://carnet-parc-alexandre.alexandre-207cc.workers.dev/api/attentes/semaine' : '/api/attentes/semaine')
+    .then((r) => (r.ok ? r.json() : null)).then((j) => { semaine = j; }).catch(() => {});
+}
+const JOURS = [[1, 'Lun'], [2, 'Mar'], [3, 'Mer'], [4, 'Jeu'], [5, 'Ven'], [6, 'Sam'], [0, 'Dim']];
+export function semaineHTML(a) {
+  if (!a.disney) return '';
+  if (!semaine) return '<p class="habitude__vide">Chargement…</p>';
+  const std = semaine.ids?.[a.disney] || {}, sr = semaine.ids?.[a.disney + ':SR'] || {};
+  const val = (d, h) => { const v = std[d]?.[h], s = sr[d]?.[h]; return v == null ? null : s != null && s < v ? s : v; };
+  const heures = [];
+  for (let h = 8; h <= 22; h++) if (JOURS.some(([d]) => val(d, h) != null)) heures.push(h);
+  if (!heures.length) return '<p class="habitude__vide">Pas encore assez de relevés pour cette attraction.</p>';
+  const auj = new Date().getDay();
+  const couleur = (v) => v == null ? '' : v <= 10 ? 'sm0' : v <= 20 ? 'sm1' : v <= 35 ? 'sm2' : v <= 50 ? 'sm3' : 'sm4';
+  const lignes = JOURS.map(([d, l]) => {
+    const vals = heures.map((h) => val(d, h)), min = Math.min(...vals.filter((v) => v != null));
+    return `<tr${d === auj ? ' class="sm-auj"' : ''}><th scope="row">${l}</th>${vals.map((v, i) => `<td class="${couleur(v)}${v != null && v === min ? ' sm-min' : ''}" title="${l} ${heures[i]}h : ${v == null ? 'pas de relevé' : v + ' min'}">${v == null ? '' : v}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<div class="semaine"><table><thead><tr><th></th>${heures.map((h) => `<th scope="col">${h}h</th>`).join('')}</tr></thead><tbody>${lignes}</tbody></table></div>
+    <p class="semaine__note">Attente moyenne en minutes${Object.keys(sr).length ? ', Single Rider quand il est plus court' : ''}. Encadré : le moment le plus calme de chaque jour. D’après ${semaine.jours} journée${semaine.jours > 1 ? 's' : ''} relevée${semaine.jours > 1 ? 's' : ''} par le Carnet : le tableau s’affine avec le temps.</p>`;
+}
+export function semaineSection(a) {
+  if (!a.disney) return '';
+  return `<section class="section" aria-labelledby="h-semaine">
+      <h3 class="section__title rule" id="h-semaine"><span>Le meilleur moment, jour par jour</span></h3>
+      <div id="fiche-semaine">${semaineHTML(a)}</div>
+    </section>`;
+}

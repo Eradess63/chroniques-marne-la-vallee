@@ -3,7 +3,7 @@ import { CONFIG } from './config.js';
 import { loadWaitTimes } from './api.js';
 import { posterSVG } from './posters.js';
 import { estEpingle, estFait, basculeEpingle, basculeFait, bilan, videParcours } from './parcours.js';
-import { initPlan, planSection, geo, autourHTML, habitudeSection, habitudeHTML, bindHabitude } from './plan.js';
+import { initPlan, planSection, geo, autourHTML, habitudeSection, habitudeHTML, bindHabitude, semaineSection, semaineHTML, chargerSemaine } from './plan.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -370,6 +370,53 @@ const ICONS = {
   pmr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="4" r="2"/><path d="M10 7v7h6l3 6M10 11h6M7 14a5 5 0 1 0 7 6"/></svg>'
 };
 
+/* Single Rider d'après les relevés du Carnet (historique des attentes) :
+   relevé ces derniers jours, ou seulement annoncé (la fiche le dit, mais
+   Disney ne l'a pas affiché depuis le début des relevés). */
+function srBadge(a) {
+  const h = window.waitHistory, annonce = a.fiche?.services?.singleRider;
+  const releve = !!a.disney && !!h?.ready && (h.curve(a.disney + ':SR', 'j').length > 0 || h.curve(a.disney + ':SR', 'w').length > 0);
+  if (releve) return `<span class="svc">${ICONS.singleRider}Single Rider · relevé ces derniers jours</span>`;
+  if (annonce === true && h?.ready) return `<span class="svc svc--partial">${ICONS.singleRider}Single Rider annoncé, pas relevé récemment</span>`;
+  return serviceBadge('singleRider', 'Single Rider', annonce);
+}
+
+/* Fermeture annoncée (calendrier des rénovations du Carnet, refurbs.js). */
+let refurbsPret = null;
+function chargerRefurbs() {
+  return refurbsPret ??= new Promise((ok) => { if (window.parkRefurbs) return ok(); const e = document.createElement('script'); const v = (window.carnetV || {})['/refurbs.js']; e.src = SITE_PHOTOS + '/refurbs.js' + (v ? '?v=' + v : ''); e.onload = e.onerror = ok; document.head.append(e); });
+}
+function fermetureHTML(a) {
+  if (!a.disney || !window.parkRefurbs) return '';
+  const auj = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  const l = window.parkRefurbs.filter(([id, , du, au]) => id === a.disney && (!au || au >= auj)).sort((x, y) => x[2].localeCompare(y[2]));
+  if (!l.length) return '';
+  return l.slice(0, 3).map(([, , du, au, note, partiel]) => {
+    const enCours = du <= auj;
+    const quand = partiel ? (enCours ? `En ce moment${au ? `, jusqu'au ${fmtDate(au)}` : ''}` : `Du ${fmtDate(du)}${au ? ` au ${fmtDate(au)}` : ''}`)
+      : enCours ? (au ? `En rénovation jusqu'au ${fmtDate(au)}` : 'En rénovation') : `Fermera le ${fmtDate(du)}${au ? `, jusqu'au ${fmtDate(au)}` : ''}`;
+    return `<div class="fermeture">🚧 <b>${esc(quand)}</b>${note ? ` · ${esc(note)}` : ''}<small>Calendrier des fermetures du Carnet${window.parkRefurbsMaj ? `, relevé le ${fmtDate(window.parkRefurbsMaj)}` : ''} · l'appli officielle fait foi</small></div>`;
+  }).join('');
+}
+
+/* « En panne ? Essaie plutôt… » : quand l'attraction est arrêtée ou que sa
+   file est longue (45 min et plus), 3 attractions du même genre, ouvertes,
+   classées par temps total (marche + file, Single Rider compris). */
+function plutotHTML(a) {
+  const st = statusOf(a), longue = st.kind === 'open' && st.wait >= 45;
+  if (!a.coords || !(['down', 'closed'].includes(st.kind) || longue)) return '';
+  const genre = estSensations(a) ? estSensations : estScenique(a) ? estScenique : null;
+  if (!genre) return '';
+  const r = Math.PI / 180, metres = (p, q) => { const h = Math.sin((q[0] - p[0]) * r / 2) ** 2 + Math.cos(p[0] * r) * Math.cos(q[0] * r) * Math.sin((q[1] - p[1]) * r / 2) ** 2; return 2 * 6371000 * Math.asin(Math.sqrt(h)); };
+  const l = state.attractions.filter((x) => x !== a && x.coords && genre(x)).map((x) => {
+    const s = statusOf(x); if (s.kind !== 'open' || typeof s.wait !== 'number') return null;
+    const file = typeof s.singleRider === 'number' && s.singleRider < s.wait ? s.singleRider : s.wait, marche = Math.round(metres(a.coords, x.coords) * 1.3 / 75);
+    return { x, file, sr: file !== s.wait, marche, total: file + marche };
+  }).filter(Boolean).filter((o) => !longue || o.total + 5 < st.wait).sort((p, q) => p.total - q.total).slice(0, 3);
+  if (!l.length) return '';
+  return `<div class="plutot"><b>${longue ? 'File longue ? Essaie plutôt' : 'En panne ? Essaie plutôt'}</b>${l.map((o) => `<a href="#${esc(o.x.id)}">${esc(o.x.name)} <small>· ${o.file} min${o.sr ? ' en Single Rider' : ''} · ${o.marche} min à pied</small></a>`).join('')}</div>`;
+}
+
 function serviceBadge(key, label, value) {
   let cls = 'svc svc--unknown', text = `${label} : à confirmer`;
   if (value === true) { cls = 'svc'; text = label; }
@@ -405,7 +452,9 @@ function liveBlock(a) {
 function renderFicheStatus() {
   const a = state.attractions.find((x) => x.id === state.openId);
   const holder = $('#fiche-live');
-  if (a && holder) holder.innerHTML = liveBlock(a);
+  if (a && holder) holder.innerHTML = liveBlock(a) + plutotHTML(a);
+  const sr = $('#fiche-sr');
+  if (a && sr) sr.innerHTML = srBadge(a);
   const hab = $('#fiche-habitude');
   if (a && hab) hab.innerHTML = habitudeHTML(a);
   const meta = $('#fiche-meta');
@@ -514,6 +563,7 @@ function openFiche(id) {
         <p class="fiche__kicker"><span class="tag tag--land">${esc(a.land)}</span><span class="tag tag--park">${esc(parkName(a.park))}</span></p>
         <h2 class="fiche__title" id="fiche-title">${esc(a.name)}</h2>
         <p class="fiche__tagline">${esc(a.tagline)}</p>
+        <div id="fiche-fermeture">${fermetureHTML(a)}</div>
         <div id="fiche-live">${liveBlock(a)}</div>
         <div class="carnet">${carnetBtns(a)}</div>
         <p class="live__meta" id="fiche-meta"></p>
@@ -537,8 +587,8 @@ function openFiche(id) {
             `<div class="ticket__row"><dt>${esc(k)}</dt><dd>${esc(val)}</dd></div>`).join('')}
           <div class="ticket__row ticket__row--wide"><dt>Services</dt><dd><div class="services">
             ${serviceBadge('premierAccess', 'Disney Premier Access', f.services.premierAccess)}
-            ${serviceBadge('singleRider', 'Single Rider', f.services.singleRider)}
-            ${serviceBadge('photoPass', 'PhotoPass', f.services.photoPass)}
+            <span id="fiche-sr">${srBadge(a)}</span>
+            ${serviceBadge('photoPass', /^(meet|princess|welcome)/i.test(a.name) ? 'Photographe PhotoPass' : 'Photo pendant le tour', f.services.photoPass)}
             ${serviceBadge('pmr', 'Accessibilité PMR', f.services.pmr)}
           </div></dd></div>
         </dl>
@@ -549,6 +599,8 @@ function openFiche(id) {
     </section>
 
     ${habitudeSection(a)}
+
+    ${semaineSection(a)}
 
     ${planSection(a)}
 
@@ -578,6 +630,9 @@ function openFiche(id) {
 
   fixBrokenImages(dlg, a);
   renderFicheStatus();
+  // Tableau jour par jour et calendrier des fermetures : chargés à la première fiche.
+  chargerSemaine().then(() => { const el = $('#fiche-semaine'); if (state.openId === id && el) el.innerHTML = semaineHTML(a); });
+  chargerRefurbs().then(() => { const el = $('#fiche-fermeture'); if (state.openId === id && el) el.innerHTML = fermetureHTML(a); });
   montrerVue('fiche');
   try { if (location.hash !== '#' + id) location.hash = id; } catch {}
 }

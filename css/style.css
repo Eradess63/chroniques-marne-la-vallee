@@ -768,3 +768,22 @@ body.vue-fiche .hero { display: none; }
 .hb-bestl { fill: #f5c66b; font: 600 9px var(--font-sans, 'Jost', sans-serif); text-anchor: middle; }
 .hb-dep { stroke: #e2453a; stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .8; }
 .hb-depl { font-size: 9px; text-anchor: end; }
+
+/* Meilleur moment, jour par jour (fiche) */
+.semaine { max-width: 680px; overflow-x: auto; border: 1px solid #c8993f40; border-radius: 14px; background: linear-gradient(180deg, #0B2025, #16201c); padding: 8px; }
+.semaine table { border-collapse: separate; border-spacing: 2px; width: 100%; font: 600 .72rem var(--font-plaque, inherit); }
+.semaine th { color: #c9b98f; font-weight: 600; padding: 2px 3px; white-space: nowrap; }
+.semaine th[scope=row] { text-align: left; }
+.semaine td { min-width: 26px; height: 24px; text-align: center; border-radius: 4px; color: #10201f; background: #ffffff0a; }
+.semaine td.sm0 { background: #6fd08c; } .semaine td.sm1 { background: #b8dc6a; } .semaine td.sm2 { background: #f2c94c; } .semaine td.sm3 { background: #f2994a; } .semaine td.sm4 { background: #eb5757; color: #fff; }
+.semaine td.sm-min { outline: 2px solid #fff; outline-offset: -2px; }
+.semaine tr.sm-auj th { color: #fff3c4; }
+.semaine__note { margin: 6px 0 0; color: var(--encre-faible, #9a9a9a); font-size: .78rem; max-width: 680px; }
+/* Fermeture annoncée (fiche) */
+.fermeture { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #f2994a88; border-left: 4px solid #f2994a; border-radius: 10px; background: #f2994a1a; font-size: .9rem; line-height: 1.45; }
+.fermeture small { display: block; opacity: .75; font-size: .78rem; }
+/* En panne ? Essaie plutôt (fiche) */
+.plutot { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #ffffff22; border-radius: 10px; background: #ffffff0a; font-size: .9rem; }
+.plutot b { display: block; margin-bottom: 4px; color: #f2c94c; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+.plutot a { display: block; padding: 3px 0; color: inherit; text-decoration: none; }
+.plutot a small { opacity: .7; }
