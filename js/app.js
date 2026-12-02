@@ -558,7 +558,13 @@ function openFiche(id) {
       <span class="fiche__bar-nom">${esc(a.name)}</span>
     </div>
     <div class="fiche__head">
-      <div class="fiche__art${['closed', 'refurb'].includes(statusOf(a).kind) ? ' card__art--fanee' : ''}" role="img" aria-label="Illustration de ${esc(a.name)}">${visuel(a, true)}</div>
+      <figure class="affiche" data-land="${esc(a.land || '')}">
+        <figcaption class="affiche__haut"><span>${esc(parkName(a.park))}</span><b>${esc(a.land || '')}</b></figcaption>
+        <div class="affiche__frise" aria-hidden="true"></div>
+        <div class="fiche__art${['closed', 'refurb'].includes(statusOf(a).kind) ? ' card__art--fanee' : ''}" role="img" aria-label="Illustration de ${esc(a.name)}">${visuel(a, true)}</div>
+        <div class="affiche__frise" aria-hidden="true"></div>
+        ${(a.fiche?.opening?.iso || '').slice(0, 4) ? `<p class="affiche__bas">Depuis ${esc(a.fiche.opening.iso.slice(0, 4))}</p>` : ''}
+      </figure>
       <div>
         <p class="fiche__kicker"><span class="tag tag--land">${esc(a.land)}</span><span class="tag tag--park">${esc(parkName(a.park))}</span></p>
         <h2 class="fiche__title" id="fiche-title">${esc(a.name)}</h2>

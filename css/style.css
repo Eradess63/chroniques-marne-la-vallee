@@ -788,18 +788,19 @@ body.vue-fiche .hero { display: none; }
 .plutot a { display: block; padding: 3px 0; color: inherit; text-decoration: none; }
 .plutot a small { opacity: .7; }
 
-/* ---------- Couleur de chaque land (liseré des cartes) ---------- */
-[data-land*="Main Street"] { --land: #c4544a; }
-[data-land*="Frontier"] { --land: #c98a35; }
-[data-land*="Adventureland"] { --land: #4c9a5c; }
-[data-land*="Fantasy"] { --land: #d98fac; }
-[data-land*="Discovery"] { --land: #c27443; }
-[data-land*="Avengers"] { --land: #cf4b45; }
-[data-land*="Pixar"] { --land: #5a98d6; }
-[data-land*="Frozen"], [data-land*="Reine des Neiges"] { --land: #93c8e2; }
-[data-land*="Adventure Way"] { --land: #d1ad55; }
-[data-land*="Premiere"], [data-land*="Production"], [data-land*="Toon"] { --land: #9a80c0; }
-.card[data-land] .card__body { box-shadow: inset 0 3px 0 var(--land, transparent); }
+/* ---------- Couleur et motif de chaque land (fer forgé Belle Époque, planches western,
+   zellige d'Adventureland, fanions de Fantasyland, laiton riveté de Discoveryland…) ---------- */
+[data-land*="Main Street"] { --land: #c4544a; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Crect width='24' height='10' fill='%237a1f24'/%3E%3Cpath d='M0 5c3-4 6-4 6 0s3 4 6 0 3-4 6 0 3 4 6 0' fill='none' stroke='%23e2bf7a' stroke-width='1.1'/%3E%3Ccircle cx='3' cy='5' r='.9' fill='%23e2bf7a'/%3E%3Ccircle cx='15' cy='5' r='.9' fill='%23e2bf7a'/%3E%3Cpath d='M0 .6h24M0 9.4h24' stroke='%23e2bf7a' stroke-width='.8'/%3E%3C/svg%3E"); }
+[data-land*="Frontier"] { --land: #c98a35; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='10'%3E%3Crect width='44' height='10' fill='%237b4a25'/%3E%3Crect x='22' width='22' height='10' fill='%236c4020'/%3E%3Cpath d='M0 3.5c6-1 12 1 20 0M23 6c6 1 12-1 20 0M2 7.6c5 .6 10-.6 16 0M25 2.6c5-.5 10 .5 16 0' stroke='%2355301a' stroke-width='.7' fill='none'/%3E%3Cpath d='M22 0v10M.5 0v10' stroke='%233d2311' stroke-width='1'/%3E%3Ccircle cx='3.2' cy='5' r='1' fill='%232a180c'/%3E%3Ccircle cx='25.2' cy='5' r='1' fill='%232a180c'/%3E%3C/svg%3E"); }
+[data-land*="Adventureland"] { --land: #4c9a5c; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Crect width='16' height='10' fill='%23b5553a'/%3E%3Cpath d='M8 1.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6L4.4 5 7 4z' fill='%232f7f78'/%3E%3Cpath d='M8 2.7l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7L5.7 5l1.7-.6z' fill='%23f1dfb4' transform='rotate(45 8 5)'/%3E%3Cpath d='M0 .6h16M0 9.4h16' stroke='%23e6c48a' stroke-width='1' stroke-dasharray='2 1'/%3E%3C/svg%3E"); }
+[data-land*="Fantasy"] { --land: #d98fac; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='10'%3E%3Crect width='36' height='10' fill='%23f4e6ec'/%3E%3Cpath d='M0 1h36' stroke='%238a6a4a' stroke-width='.8'/%3E%3Cpath d='M1 1h10L6 9z' fill='%23d98fac'/%3E%3Cpath d='M13 1h10l-5 8z' fill='%237fa7d6'/%3E%3Cpath d='M25 1h10l-5 8z' fill='%23d9b24f'/%3E%3C/svg%3E"); }
+[data-land*="Discovery"] { --land: #c27443; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e3a06a'/%3E%3Cstop offset='.5' stop-color='%23a9592c'/%3E%3Cstop offset='1' stop-color='%236b3317'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='10' fill='url(%23g)'/%3E%3Ccircle cx='8' cy='5' r='1.9' fill='%237d3e1c'/%3E%3Ccircle cx='7.4' cy='4.4' r='.75' fill='%23f6c79a'/%3E%3C/svg%3E"); }
+[data-land*="Avengers"] { --land: #cf4b45; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10'%3E%3Crect width='20' height='10' fill='%232b2f38'/%3E%3Cpath d='M0 5h4l2-3h8l2 3h4' fill='none' stroke='%23cf4b45' stroke-width='1.2'/%3E%3Cpath d='M6 8h8' stroke='%23d1ad55' stroke-width='.8'/%3E%3C/svg%3E"); }
+[data-land*="Pixar"] { --land: #5a98d6; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect width='12' height='10' fill='%231d1d22'/%3E%3Crect x='3' y='1' width='3' height='2' rx='.4' fill='%23f2e6cc'/%3E%3Crect x='3' y='7' width='3' height='2' rx='.4' fill='%23f2e6cc'/%3E%3Cpath d='M0 4.3h12' stroke='%235a98d6' stroke-width='.7'/%3E%3Cpath d='M0 5.7h12' stroke='%23e0b84a' stroke-width='.7'/%3E%3C/svg%3E"); }
+[data-land*="Frozen"], [data-land*="Reine des Neiges"] { --land: #93c8e2; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Crect width='16' height='10' fill='%232e5f86'/%3E%3Cpath d='M8 1.6v6.8M5 3.3l6 3.4M5 6.7l6-3.4' stroke='%23eaf6ff' stroke-width='.8' stroke-linecap='round'/%3E%3Cpath d='M0 .6h16M0 9.4h16' stroke='%2393c8e2' stroke-width='1'/%3E%3C/svg%3E"); }
+[data-land*="Adventure Way"] { --land: #d1ad55; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect width='12' height='10' fill='%232f5a3e'/%3E%3Cpath d='M0 8l6-6 6 6' fill='none' stroke='%23d1ad55' stroke-width='1.1'/%3E%3Cpath d='M3 8l3-3 3 3' fill='none' stroke='%23d1ad55' stroke-width='.7'/%3E%3C/svg%3E"); }
+[data-land*="Premiere"], [data-land*="Production"], [data-land*="Toon"] { --land: #9a80c0; --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Crect width='12' height='10' fill='%23463063'/%3E%3Cpath d='M0 8l6-6 6 6' fill='none' stroke='%23d1ad55' stroke-width='1.1'/%3E%3Cpath d='M3 8l3-3 3 3' fill='none' stroke='%23d1ad55' stroke-width='.7'/%3E%3C/svg%3E"); }
+.card[data-land] .card__body { background: var(--motif, none) left top / auto 9px repeat-x; padding-top: 15px; }
 .card[data-land] .card__park::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--land, transparent); vertical-align: 1px; }
 
 /* ---------- Lettrine enluminée : la première lettre de l'histoire ---------- */
@@ -811,3 +812,16 @@ body.vue-fiche .hero { display: none; }
   border: 2px solid var(--laiton); border-radius: 4px;
   box-shadow: inset 0 0 0 3px #123238, inset 0 0 0 4px rgba(215,184,116,.45), 0 2px 5px rgba(0,0,0,.45);
 }
+
+/* ---------- Fiche : l'illustration présentée en affiche d'attraction rétro ---------- */
+.affiche { position: relative; margin: 0; max-width: 300px; padding: 14px 14px 12px; color: #3b2414; border-radius: 2px; transform: rotate(-.6deg);
+  background: radial-gradient(ellipse at 15% 10%, transparent 55%, rgba(138,90,42,.16)), radial-gradient(ellipse at 90% 95%, transparent 50%, rgba(138,90,42,.22)), linear-gradient(#f4e7c7, #e8d5aa);
+  box-shadow: 0 12px 26px rgba(0,0,0,.5), inset 0 0 0 1px #c9a86a, inset 0 0 0 5px #f1e3c2, inset 0 0 0 6.5px var(--land, #9b6a22); }
+.affiche::before { content: ""; position: absolute; top: -10px; left: 50%; width: 86px; height: 21px; margin-left: -43px; background: rgba(239,226,184,.82); box-shadow: 0 1px 2px rgba(0,0,0,.25); transform: rotate(2deg); }
+.affiche__haut { display: flex; flex-direction: column; align-items: center; gap: 3px; margin: 6px 0 8px; text-align: center; }
+.affiche__haut span { font: 600 10px/1 var(--font-plaque); letter-spacing: .3em; text-transform: uppercase; color: #7a5a3a; }
+.affiche__haut b { font: 900 1.3rem/1.05 var(--font-display); letter-spacing: .07em; text-transform: uppercase; color: #4a1e18; }
+.affiche__frise { height: 9px; margin: 0 -2px; background: var(--motif, none) left top / auto 9px repeat-x; }
+.affiche .fiche__art { max-width: none; width: 100%; margin: 6px 0; border: 0; box-shadow: 0 0 0 2px #3b2414; }
+.affiche__bas { margin: 8px 4px 2px; text-align: center; font: 600 11px/1 var(--font-plaque); letter-spacing: .32em; text-transform: uppercase; color: #7a5a3a; }
+@media (max-width: 720px) { .affiche { max-width: none; transform: none; } }
