@@ -103,6 +103,13 @@ function courbeDouce(pts) {
   return d;
 }
 const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(Math.round(m % 60)).padStart(2, '0')}`;
+// Record : l'attente la plus courte jamais relevée en journée (10h–17h15), et celle du Single Rider.
+function recordHTML(a, h) {
+  const r = h.record?.(a.disney), rs = h.record?.(a.disney + ':SR');
+  if (!r && !rs) return '';
+  const quand = (x) => `le ${new Date(x.date + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' })} à ${hhmm(x.minute)}`;
+  return `<p class="habitude__record">🏆 Record en journée : ${r ? `<b>${r.wait} min</b> ${esc2(quand(r))}` : ''}${r && rs ? ' · ' : ''}${rs ? `Single Rider <b>${rs.wait} min</b> ${esc2(quand(rs))}` : ''}</p>`;
+}
 export function habitudeHTML(a) {
   const h = window.waitHistory;
   if (!a.disney || !h) return '';
@@ -121,8 +128,8 @@ export function habitudeHTML(a) {
   // Fenêtre : de l'ouverture (ou du premier relevé) à la fin des données.
   // Sans habitude connue, la fenêtre suit les relevés du jour (au moins 2 h).
   const debut = courbe.length ? Math.min(courbe[0].slot * 30, jour[0]?.[0] ?? 24 * 60) : Math.max(8 * 60, Math.floor(((jour[0]?.[0] ?? 9 * 60) - 30) / 30) * 30);
-  // Ma journée s'arrête à mon départ (TGV de 18h13 : je quitte le parc à 17h43).
-  const DEPART = 17 * 60 + 43;
+  // Ma journée s'arrête à mon départ (TGV de 18h13 : je quitte le parc à 17h35).
+  const DEPART = 17 * 60 + 35;
   const fin = Math.max(Math.min(18 * 60, Math.max(jour.length ? jour[jour.length - 1][0] + 15 : 0, courbe.length ? courbe[courbe.length - 1].slot * 30 + 30 : 0)), debut + 120);
   const W = 360, H = 190, PL = 24, PR = 6, PT = 10, PB = 20;
   const max = Math.ceil(Math.max(30, ...courbe.map((c) => c.wait), ...jour.map((j) => j[1]), ...srJour.map((j) => j[1])) / 20) * 20;
@@ -195,6 +202,7 @@ export function habitudeHTML(a) {
   } else if (calme) conseil = `🎯 En général, le plus calme : <b>${h.slotLabel(calme.slot)}</b> (~${calme.wait} min).`;
   return `<p class="habitude__date">${esc2(date)}</p>
     ${conseil ? `<p class="habitude__conseil">${conseil}</p>` : ''}
+    ${recordHTML(a, h)}
     <p class="habitude__bulle" aria-live="polite">${jour.length ? `<b>${hhmm(jour[jour.length - 1][0])}</b><span><i class="hb-k hb-k--auj"></i>Relevé : <strong>${jour[jour.length - 1][1]} min</strong></span>${t ? `<span><i class="hb-k hb-k--habit"></i>D’habitude : ${t.wait} min</span>` : ''}${srJour.length ? `<span><i class="hb-k hb-k--sr"></i>Single Rider : ${srJour[srJour.length - 1][1]} min</span>` : ''}` : '<span>Touche la courbe pour le détail</span>'}</p>
     <div class="habitude__cadre">
       <svg class="habitude__graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Attente relevée aujourd’hui, heure par heure" data-det="${esc2(JSON.stringify(det))}" data-geo="${[debut, fin, W, PL, PR].join(',')}">

@@ -826,3 +826,5 @@ body.vue-fiche .hero { display: none; }
 .affiche .fiche__art { max-width: none; width: 100%; margin: 6px 0; border: 0; box-shadow: 0 0 0 2px #3b2414; }
 .affiche__bas { margin: 8px 4px 2px; text-align: center; font: 600 11px/1 var(--font-plaque); letter-spacing: .32em; text-transform: uppercase; color: #7a5a3a; }
 @media (max-width: 720px) { .affiche { max-width: none; transform: none; } }
+
+.habitude__record { margin: 4px 0 10px; font-size: .92rem; color: #f0d08a; }

@@ -5,6 +5,7 @@
  *   waitHistory.typical(id, date?)    → { wait, n } attente habituelle à cette heure-là, ou null
  *   waitHistory.curve(id, type?)      → [{ slot, wait, n }] par demi-heure (type 'j' semaine, 'w' week-end)
  *   waitHistory.today(id)             → [[minute, attente]…] relevés du jour
+ *   waitHistory.record(id)            → { wait, date, minute } attente la plus courte relevée en journée (10h–17h15), ou null
  *   waitHistory.best(id, fromMin?)    → { slot, wait } demi-heure la plus calme (à partir de fromMin)
  *   waitHistory.forecast(id, now, at, current) → attente prévue à l'heure « at »
  *   waitHistory.days                  → nombre de jours de relevés
@@ -57,6 +58,7 @@
       return Object.entries(t).map(([s, [wait, n]]) => ({ slot: +s, wait, n })).filter(x => x.n >= MIN_N).sort((a, b) => a.slot - b.slot);
     },
     today(id) { return data?.aujourdhui?.[id] || []; },
+    record(id) { const r = data?.records?.[id]; return r ? { wait: r[0], date: r[1], minute: r[2] } : null; },
     best(id, fromMin = 0) {
       const c = api.curve(id).filter(x => x.slot * 30 + 30 > fromMin);
       return c.length ? c.reduce((a, b) => (b.wait < a.wait ? b : a)) : null;

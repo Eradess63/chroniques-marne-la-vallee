@@ -128,7 +128,7 @@
     bar.className = 'nearBar';
     bar.innerHTML = '<button type="button" class="nearToggle" aria-pressed="false"><span class="nearDot" aria-hidden="true"></span>Près de moi</button><span class="nearInfo" aria-live="polite"></span>';
     chips.before(bar);
-    bar.querySelector('.nearToggle').addEventListener('click', () => active ? stop() : start());
+    bar.querySelector('.nearToggle').addEventListener('click', () => { if (active) { stop(); retenirArret(); } else start(); });
     updateBar();
     const results = document.querySelector('#results');
     if (results) new MutationObserver(() => paint(results)).observe(results, { childList: true });
@@ -141,6 +141,30 @@
     get position() { return position; },
     get error() { return error; },
     get far() { return !!position && metres(position, SITE) > FAR; },
-    onChange(fn) { listeners.add(fn); }
+    onChange(fn) { listeners.add(fn); },
+    retenirArret
   };
+
+  /* ---------- Démarrage automatique ----------
+     1. ?moi=1 dans l'adresse (raccourci iPhone « En arrivant à Disneyland Paris ») : tout de suite.
+     2. Un jour de visite retenu, entre 7 h et 19 h : une position approximative, et si
+        tu es à moins de 1,5 km de l'entrée, « Près de moi » s'active tout seul.
+     Arrêté à la main : plus de relance automatique ce jour-là. */
+  function jourParis() { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date()); }
+  function retenirArret() { try { localStorage.setItem('carnet-pres-arret-v1', jourParis()); } catch {} }
+  function auto() {
+    if (active || !('geolocation' in navigator)) return;
+    let q; try { q = new URLSearchParams(location.search); } catch { q = new URLSearchParams(); }
+    if (q.get('moi') === '1' || q.get('autour') === '1') return start();
+    const jour = jourParis(), h = +new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', hour12: false }).format(new Date());
+    let visite = false;
+    try { const st = JSON.parse(localStorage.getItem('carnet-de-parc-v1')) || {}; visite = (st.chosen || []).includes(jour) || (!!((st.data || {})[jour] & 8) && !(st.dismissed || []).includes(jour)); if (localStorage.getItem('carnet-pres-arret-v1') === jour) return; } catch {}
+    if (!visite || h < 7 || h >= 19) return;
+    navigator.geolocation.getCurrentPosition(p => {
+      if (!active && metres({ lat: p.coords.latitude, lng: p.coords.longitude }, SITE) < 1500) start();
+    }, () => {}, { enableHighAccuracy: false, maximumAge: 300000, timeout: 15000 });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(auto, 600)); else setTimeout(auto, 600);
+  // L'appli rouverte depuis l'arrière-plan en approchant du parc : on revérifie.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auto(); });
 })();
