@@ -828,3 +828,27 @@ body.vue-fiche .hero { display: none; }
 @media (max-width: 720px) { .affiche { max-width: none; transform: none; } }
 
 .habitude__record { margin: 4px 0 10px; font-size: .92rem; color: #f0d08a; }
+
+/* Police d'enseigne de chaque land (polices.css) : Belle Époque, western, aventure, conte, Jules Verne, Hollywood, high-tech. */
+[data-land*="Main Street"] { --enseigne: 'Enseigne Main Street'; }
+[data-land*="Frontier"] { --enseigne: 'Enseigne Frontier'; }
+[data-land*="Adventureland"] { --enseigne: 'Enseigne Adventure'; }
+[data-land*="Fantasy"] { --enseigne: 'Enseigne Fantasy'; }
+[data-land*="Discovery"] { --enseigne: 'Enseigne Discovery'; }
+[data-land*="Premiere"], [data-land*="Production"] { --enseigne: 'Enseigne Studio'; }
+[data-land*="Avengers"] { --enseigne: 'Enseigne Avengers'; }
+.affiche__haut b { font-family: var(--enseigne, var(--font-display)), var(--font-display); font-synthesis: none; }
+
+/* ---------- Étiquettes de bagage (Nouveau, Rouvert, En rénovation, Fermé) ---------- */
+.etiquette { position: absolute; top: 12px; left: 16px; z-index: 3; display: inline-block; padding: 5px 10px 5px 20px; font: 700 10.5px/1.2 'Jost', Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--etq, #6b4a33); transform: rotate(-5deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); pointer-events: none; }
+.etiquette::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#f4e7c7, #e6d2a6); clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%); }
+.etiquette::after { content: ''; position: absolute; left: 7px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: #2b1d14; box-shadow: 0 0 0 1.5px #b98a3e; }
+.etiquette i { position: absolute; left: -9px; top: -10px; width: 18px; height: 16px; border-left: 1.5px solid #c9b48a; border-top: 1.5px solid #c9b48a; border-radius: 12px 0 0 0; transform: rotate(-20deg); }
+.etiquette--neuf { --etq: #2f6b3a; } .etiquette--rouvert { --etq: #1f5a7a; } .etiquette--renov { --etq: #a3221d; } .etiquette--ferme { --etq: #6b4a33; }
+
+/* ---------- Marque-page ruban : favoris et attractions épinglées ---------- */
+.signet { position: relative; }
+.signet::after { content: ''; position: absolute; top: -2px; left: 22px; z-index: 4; width: 16px; height: 46px; background: linear-gradient(90deg, #8d1820, #c0303a 45%, #8d1820); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); pointer-events: none; }
+.card:has(.epingle--on) { position: relative; }
+.card:has(.epingle--on)::after { content: ''; position: absolute; top: -2px; left: 22px; z-index: 4; width: 16px; height: 46px; background: linear-gradient(90deg, #8d1820, #c0303a 45%, #8d1820); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); pointer-events: none; }
+.card:has(.epingle--on) .etiquette { left: 46px; }

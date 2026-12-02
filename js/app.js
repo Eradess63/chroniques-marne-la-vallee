@@ -166,6 +166,18 @@ function renderBilan() {
 /* ---------- Grille ---------- */
 
 /** L'épingle, posée sur le visuel. Un seul geste, visible sans ouvrir la fiche. */
+/* Étiquette de bagage sur la carte : Nouveau (ouverte depuis moins d'un an),
+   Rouvert (fin de rénovation il y a moins de 45 jours), En rénovation. */
+function etiquetteHTML(a, st) {
+  const auj = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  const ilYa = (n) => new Date(Date.parse(auj + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  const r = (window.parkRefurbs || []).filter(([id, , , , , partiel]) => id === a.disney && !partiel);
+  let t = null;
+  if (st.kind === 'refurb' || r.some(([, , du, au]) => du <= auj && (!au || au >= auj))) t = ['renov', 'En rénovation'];
+  else if (r.some(([, , , au]) => au && au < auj && au >= ilYa(45))) t = ['rouvert', 'Rouvert'];
+  else if ((a.fiche?.opening?.iso || '') >= ilYa(365)) t = ['neuf', 'Nouveau'];
+  return t ? `<span class="etiquette etiquette--${t[0]}"><i aria-hidden="true"></i>${t[1]}</span>` : '';
+}
 function epinglerBtn(a, epingle) {
   return `<button type="button" class="epingle${epingle ? ' epingle--on' : ''}" data-epingler="${esc(a.id)}"
     aria-pressed="${epingle}" title="${epingle ? 'Retirer de mon parcours' : 'Ajouter à mon parcours'}">
@@ -235,6 +247,7 @@ function renderGrid() {
         const epingle = estEpingle(a.id), fait = estFait(a.id);
         return `<article class="card${fait ? ' card--fait' : ''}" style="--i:${i}" data-etat="${st.kind}" data-land="${esc(a.land || '')}">
           <div class="card__art${st.kind === 'closed' || st.kind === 'refurb' ? ' card__art--fanee' : ''}" aria-hidden="true">${visuel(a)}</div>
+          ${etiquetteHTML(a, st)}
           ${epinglerBtn(a, epingle)}
           ${fait ? '<span class="card__fait" aria-hidden="true">Fait</span>' : ''}
           <div class="card__body">

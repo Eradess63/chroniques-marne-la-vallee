@@ -106,5 +106,31 @@
   // bilan() : les journées qui comptent dans les bilans ; horsBilan(jour) : écartée ?
   // Le chrono de file (file.js) écrit directement : le résumé du soir suit quand même.
   addEventListener('storage', e => { if (e.key === KEY) envoyerResume(read()); });
-  window.journal = { KEY, today, has, add, remove, toggle, button, days: read, bilan: () => { const d = read(), h = horsBilan(); for (const j of h) delete d[j]; return d; }, horsBilan: j => horsBilan().includes(j), onChange(fn) { listeners.add(fn); } };
+  /* Comparaison avec la visite précédente (hors bilan écartées) : attractions,
+     file, marche et minutes gagnées en Single Rider (file chronométrée en SR
+     comparée à l'attente affichée). journal.compare(jour) → { avant, a, b } ou null ;
+     journal.compareTexte(jour) → « Par rapport au 17 novembre : … » ou ''. */
+  function statsJour(l) {
+    const s = (l || []).slice().sort((a, b) => a.t - b.t), att = s.filter(e => e.k === 'a');
+    let m = 0, p = null;
+    for (const e of s) if (e.lat != null) { if (p) { const r = Math.PI / 180, h = Math.sin((e.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(e.lat * r) * Math.sin((e.lng - p.lng) * r / 2) ** 2; m += 2 * 6371000 * Math.asin(Math.sqrt(h)) * 1.3; } p = e; }
+    return { att: att.length, file: att.reduce((x, e) => x + (e.wait || 0), 0), km: m / 1000, sr: att.reduce((x, e) => x + (e.sr && typeof e.affiche === 'number' && e.affiche > (e.wait || 0) ? e.affiche - (e.wait || 0) : 0), 0) };
+  }
+  function compare(jour) {
+    const d = read(), hb = horsBilan();
+    if (!(d[jour] || []).some(e => e.k === 'a')) return null;
+    const avant = Object.keys(d).filter(k => k < jour && !hb.includes(k) && (d[k] || []).some(e => e.k === 'a')).sort().pop();
+    return avant ? { avant, a: statsJour(d[avant]), b: statsJour(d[jour]) } : null;
+  }
+  function compareTexte(jour) {
+    const c = compare(jour); if (!c) return '';
+    const { a, b } = c, out = [], dur = m => m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`;
+    const da = b.att - a.att; out.push(da ? `${Math.abs(da)} attraction${Math.abs(da) > 1 ? 's' : ''} de ${da > 0 ? 'plus' : 'moins'}` : 'autant d’attractions');
+    const df = b.file - a.file; if (Math.abs(df) >= 5) out.push(`${dur(Math.abs(df))} de file en ${df > 0 ? 'plus' : 'moins'}`);
+    const dk = b.km - a.km; if (a.km && b.km && Math.abs(dk) >= 0.3) out.push(`${Math.abs(dk).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km de ${dk > 0 ? 'plus' : 'moins'} à pied`);
+    if (b.sr || a.sr) out.push(`${b.sr} min gagnées en Single Rider (contre ${a.sr})`);
+    const q = new Date(c.avant + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
+    return `Par rapport au ${q} : ${out.join(' · ')}`;
+  }
+  window.journal = { KEY, today, has, add, remove, toggle, button, days: read, compare, compareTexte, bilan: () => { const d = read(), h = horsBilan(); for (const j of h) delete d[j]; return d; }, horsBilan: j => horsBilan().includes(j), onChange(fn) { listeners.add(fn); } };
 })();
