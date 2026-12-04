@@ -16,10 +16,18 @@
   const listeners = new Set();
   const parisDay = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
   const today = () => parisDay.format(new Date());
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  // Noms corrigés : les entrées déjà notées sous l'ancien nom suivent.
+  const RENOMMEES = { 'Art of Disney Animation': 'Animation Academy' };
+  const read = () => {
+    let d; try { d = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+    let change = false;
+    for (const l of Object.values(d)) if (Array.isArray(l)) for (const e of l) if (RENOMMEES[e?.name]) { e.name = RENOMMEES[e.name]; change = true; }
+    if (change) try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {}
+    return d;
+  };
   const write = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} listeners.forEach(f => { try { f(d); } catch {} }); envoyerResume(d); };
   /* Résumé du jour pour la notification du soir (envoyée par le serveur après
-     le train du retour). Regroupé : un envoi 15 s après la dernière coche. */
+     le train du retour). Regroupé : un envoi 2 min après la dernière coche (une écriture). */
   let minuteur = 0;
   function envoyerResume(d) {
     if (document.documentElement.hasAttribute('data-invite') || location.hostname.endsWith('github.io')) return;
@@ -28,8 +36,12 @@
       const j = today(), l = (d[j] || []).slice().sort((a, b) => a.t - b.t), att = l.filter(e => e.k === 'a');
       let m = 0, prev = null;
       for (const e of l) if (e.lat != null) { if (prev) { const r = Math.PI / 180, h = Math.sin((e.lat - prev.lat) * r / 2) ** 2 + Math.cos(prev.lat * r) * Math.cos(e.lat * r) * Math.sin((e.lng - prev.lng) * r / 2) ** 2; m += 2 * 6371000 * Math.asin(Math.sqrt(h)) * 1.3; } prev = e; }
-      fetch('/api/push/journal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jour: j, attractions: att.length, repas: l.filter(e => e.k === 'd').length, file: att.reduce((s, e) => s + (e.wait || 0), 0), km: m / 1000, top: att.length ? att[att.length - 1].name : '', sr: att.filter(e => e.sr).length }), keepalive: true }).catch(() => {});
-    }, 15000);
+      if (!att.length && !l.some(e => e.k === 'd')) return; // rien aujourd'hui : le serveur n'en ferait rien
+      const corps = JSON.stringify({ jour: j, attractions: att.length, repas: l.filter(e => e.k === 'd').length, file: att.reduce((s, e) => s + (e.wait || 0), 0), km: m / 1000, top: att.length ? att[att.length - 1].name : '', sr: att.filter(e => e.sr).length });
+      // Rien de neuf depuis le dernier envoi (une coche ajoutée puis retirée…) : pas d'écriture sur le serveur.
+      try { if (localStorage.getItem('carnet-resume-envoye-v1') === corps) return; localStorage.setItem('carnet-resume-envoye-v1', corps); } catch {}
+      fetch('/api/push/journal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corps, keepalive: true }).catch(() => {});
+    }, 120000);
   }
   // Journées hors bilan (ex. visite avant le pass) : gardées dans le journal,
   // écartées des bilans, records et de la rentabilité du pass.
@@ -64,6 +76,40 @@
     if (!d[day]) return;
     d[day] = d[day].filter(e => !match(e, kind, name));
     if (!d[day].length) delete d[day];
+    write(d);
+  }
+  /* Ajout après coup depuis le Journal : un jour et une heure choisis. */
+  // encore : un nouveau tour de la même attraction, noté comme une étape à part.
+  function addJour(day, kind, name, t, encore = false) {
+    const d = read();
+    if (!encore && (d[day] || []).some(e => match(e, kind, name))) return false;
+    while ((d[day] || []).some(e => e.t === t)) t++; // l'heure sert d'identifiant à l'étape
+    (d[day] ||= []).push({ k: kind, name, t, ...context(kind, name), wait: undefined });
+    delete d[day][d[day].length - 1].wait;
+    d[day].sort((a, b) => a.t - b.t);
+    write(d); return true;
+  }
+  /* Changer l'heure d'une étape (et donc l'ordre de la journée). */
+  // L'étape est retrouvée par son heure actuelle (t0) : deux tours d'une même attraction restent distincts.
+  function heure(day, t0, t) {
+    const d = read(), e = (d[day] || []).find(x => x.t === t0);
+    if (!e || !Number.isFinite(t)) return;
+    e.t = t; d[day].sort((a, b) => a.t - b.t);
+    write(d);
+  }
+  function retirerEtape(day, t0) {
+    const d = read();
+    if (!d[day]) return;
+    d[day] = d[day].filter(e => e.t !== t0);
+    if (!d[day].length) delete d[day];
+    write(d);
+  }
+  /* Plusieurs tours de la même attraction dans la journée : e.n (1 par défaut). */
+  function tours(day, t0, delta) {
+    const d = read(), e = (d[day] || []).find(x => x.t === t0);
+    if (!e) return;
+    const n = Math.max(1, Math.min(20, (e.n || 1) + delta));
+    if (n === 1) delete e.n; else e.n = n;
     write(d);
   }
   function toggle(kind, name, extra) {
@@ -114,7 +160,7 @@
     const s = (l || []).slice().sort((a, b) => a.t - b.t), att = s.filter(e => e.k === 'a');
     let m = 0, p = null;
     for (const e of s) if (e.lat != null) { if (p) { const r = Math.PI / 180, h = Math.sin((e.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(e.lat * r) * Math.sin((e.lng - p.lng) * r / 2) ** 2; m += 2 * 6371000 * Math.asin(Math.sqrt(h)) * 1.3; } p = e; }
-    return { att: att.length, file: att.reduce((x, e) => x + (e.wait || 0), 0), km: m / 1000, sr: att.reduce((x, e) => x + (e.sr && typeof e.affiche === 'number' && e.affiche > (e.wait || 0) ? e.affiche - (e.wait || 0) : 0), 0) };
+    return { att: att.reduce((x, e) => x + (e.n || 1), 0), file: att.reduce((x, e) => x + (e.wait || 0), 0), km: m / 1000, sr: att.reduce((x, e) => x + (e.sr && typeof e.affiche === 'number' && e.affiche > (e.wait || 0) ? e.affiche - (e.wait || 0) : 0), 0) };
   }
   function compare(jour) {
     const d = read(), hb = horsBilan();
@@ -132,5 +178,5 @@
     const q = new Date(c.avant + 'T12:00:00Z').toLocaleDateString('fr-FR', { timeZone: 'UTC', day: 'numeric', month: 'long' });
     return `Par rapport au ${q} : ${out.join(' · ')}`;
   }
-  window.journal = { KEY, today, has, add, remove, toggle, button, days: read, compare, compareTexte, bilan: () => { const d = read(), h = horsBilan(); for (const j of h) delete d[j]; return d; }, horsBilan: j => horsBilan().includes(j), onChange(fn) { listeners.add(fn); } };
+  window.journal = { KEY, today, has, add, addJour, heure, retirerEtape, remove, toggle, tours, button, days: read, compare, compareTexte, bilan: () => { const d = read(), h = horsBilan(); for (const j of h) delete d[j]; return d; }, horsBilan: j => horsBilan().includes(j), onChange(fn) { listeners.add(fn); } };
 })();

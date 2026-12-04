@@ -828,7 +828,7 @@ const MOTIFS = {
     <rect x="110" y="236" width="80" height="8" rx="4" fill="${v.gold}"/>
     ${[0,1,2].map((i) => `<path d="M${196 + i * 16} ${60 - i * 6} q${14 + i * 6} ${18 + i * 8} 0 ${36 + i * 16}" fill="none" stroke="${v.gold}" stroke-width="2.2" opacity="${(.8 - i * .2).toFixed(2)}"/>`).join('')}`,
 
-  /** Art of Disney Animation : le zootrope, première machine à animer */
+  /** Animation Academy : le zootrope, première machine à animer */
   zoetrope: (g, v) => `
     ${fan(150, 32, 112, 16, v.gold, .16)}
     <ellipse cx="150" cy="96" rx="92" ry="24" fill="none" stroke="${v.gold}" stroke-width="2.6"/>

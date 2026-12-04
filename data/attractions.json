@@ -4601,39 +4601,40 @@
     },
     {
       "id": "art-of-disney-animation",
-      "name": "Art of Disney Animation",
-      "tagline": "La leçon d'animation du parc, fermée en janvier 2019",
+      "name": "Animation Academy",
+      "tagline": "Un animateur Disney vous apprend à dessiner un personnage, crayon en main",
       "park": "daw",
       "land": "World Premiere Plaza",
       "motif": "zoetrope",
       "posterLines": [
-        "ART OF DISNEY",
-        "ANIMATION"
+        "ANIMATION",
+        "ACADEMY"
       ],
       "queueTimes": {
         "aliases": [
+          "Animation Academy",
           "Art of Disney Animation"
         ]
       },
       "localStatus": {
-        "status": "closed",
+        "status": null,
         "until": null,
-        "note": "Fermée définitivement le 7 janvier 2019. Le bâtiment a accueilli La Reine des Neiges, une invitation musicale à partir du 17 novembre 2019, puis a été repris dans World Premiere Plaza."
+        "note": ""
       },
       "fiche": {
         "opening": {
           "iso": "2002-03-16",
-          "label": "16 mars 2002 · fermée le 7 janvier 2019"
+          "label": "16 mars 2002, avec le parc (dans Art of Disney Animation)"
         },
         "builder": "Walt Disney Imagineering",
-        "type": "Parcours de galeries et projections",
-        "transport": "Visite à pied, plusieurs salles successives",
-        "duration": "Environ 25 minutes",
+        "type": "Atelier de dessin guidé",
+        "transport": "Assis, papier et crayon fournis",
+        "duration": "20 à 30 minutes",
         "minHeight": {
           "cm": 0,
           "label": "Aucune"
         },
-        "capacity": "Non communiquée",
+        "capacity": "Places limitées à chaque séance",
         "services": {
           "premierAccess": false,
           "singleRider": false,
@@ -4641,35 +4642,35 @@
           "pmr": "accessible"
         },
         "extra": {
-          "Statut": "Fermée définitivement",
-          "Remplacée par": "La Reine des Neiges, une invitation musicale (2019), puis World Premiere Plaza"
+          "Séances": "Plusieurs par jour, selon le programme",
+          "Bâtiment": "Celui d'Art of Disney Animation (2002–2019)"
         }
       },
-      "history": "Art of Disney Animation ouvre le 16 mars 2002 avec le parc, dans l'Animation Courtyard. Elle expliquait la fabrique d'un film d'animation, des premiers dessins aux techniques numériques, en plusieurs salles enchaînées. Elle ferme définitivement le 7 janvier 2019, au début de l'année qui a vu disparaître la génération entière d'attractions du parc d'origine : Disney Junior – Live on Stage! et Armageddon : Les Effets Spéciaux le 31 mars, Rock 'n' Roller Coaster le 1er septembre. Le bâtiment accueille La Reine des Neiges, une invitation musicale à partir du 17 novembre 2019, avant d'être repris dans la refonte en World Premiere Plaza.",
-      "synopsis": "Le parcours commençait par une projection sur l'histoire de l'animation, se poursuivait par une démonstration de dessin en direct, et se terminait par une salle consacrée aux techniques contemporaines. C'était une visite d'atelier déguisée en attraction.",
+      "history": "Le cours de dessin est né dans Art of Disney Animation, l'attraction de l'Animation Courtyard qui ouvre avec le parc le 16 mars 2002 et expliquait la fabrique d'un film d'animation en plusieurs salles enchaînées. Art of Disney Animation ferme le 7 janvier 2019 ; le bâtiment accueille ensuite La Reine des Neiges, une invitation musicale, à partir du 17 novembre 2019. Animation Academy y reste comme atelier à part entière, et passe dans World Premiere Plaza avec la refonte du parc en Disney Adventure World.",
+      "synopsis": "Chacun reçoit du papier et un crayon. Face à la salle, un animateur Disney part de formes simples et construit un personnage étape par étape, en glissant au passage des anecdotes sur le métier. Aucune expérience n'est nécessaire, et l'on repart avec son dessin.",
       "secrets": [
-        "C'était l'une des rares attractions du resort à expliquer un métier plutôt qu'à raconter une histoire — la vocation d'origine du parc, qui se voulait un parc sur le cinéma.",
-        "Sa fermeture, le 7 janvier 2019, a ouvert l'année la plus destructrice de l'histoire du parc : quatre attractions majeures disparues en neuf mois.",
-        "Le bâtiment n'a pas été démoli. Il a servi successivement de salle à un spectacle Frozen, puis a été absorbé par World Premiere Plaza.",
-        "Elle est restée dix-sept ans à l'affiche, soit plus longtemps que la plupart des attractions qu'elle a vues ouvrir et fermer autour d'elle."
+        "Le personnage dessiné change d'une séance à l'autre : deux passages dans la journée ne donnent pas le même dessin.",
+        "C'est l'une des rares expériences du resort qui apprend un métier plutôt que de raconter une histoire, la vocation d'origine d'un parc consacré au cinéma.",
+        "Le bâtiment est celui d'Art of Disney Animation (2002–2019) : l'atelier en est le dernier morceau encore ouvert.",
+        "Les explications sont surtout en français, mais tout passe par le geste de l'animateur : on suit sans comprendre chaque mot."
       ],
       "gallery": [],
       "images": [],
       "review": {
         "pros": [
-          "Expliquait réellement un savoir-faire",
-          "Dessin en direct par un animateur",
-          "Une des rares attractions du parc fidèle à son sujet d'origine"
+          "Un vrai savoir-faire, transmis en direct",
+          "On repart avec son dessin",
+          "Une pause assise et au calme, à l'abri"
         ],
         "cons": [
-          "Format jugé daté dans ses dernières années",
-          "Peu de renouvellement du contenu",
-          "Fermée définitivement"
+          "Places limitées : arriver 10 à 20 min avant la séance",
+          "Peu d'intérêt pour qui n'aime pas dessiner"
         ],
-        "text": "Le parc avait été conçu pour parler de cinéma. Cette attraction était la dernière à le faire sérieusement, et elle est partie la première."
+        "text": "Le parc avait été conçu pour parler de cinéma. L'atelier est ce qu'il reste de cette promesse, et c'est sans doute le souvenir le plus personnel qu'on puisse rapporter d'Adventure World : un dessin fait de sa main."
       },
       "sources": [
-        "https://fr.wikipedia.org/wiki/Disney_Adventure_World",
+        "https://www.dein-dlrp.de/en/disneyland-resort-paris/disney-adventure-world/world-premiere-plaza/animation-academy.html",
+        "https://en.wikipedia.org/wiki/Animation_Academy",
         "https://en.wikipedia.org/wiki/Toon_Studio"
       ],
       "coords": [

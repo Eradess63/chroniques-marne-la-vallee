@@ -12,6 +12,8 @@
  */
 (() => {
   const SITE = { lat: 48.8705, lng: 2.7795 };   // centre du domaine
+  const ESPLANADE = { lat: 48.8700, lng: 2.7808 };
+  const GARE = { lat: 48.8698, lng: 2.7829 };      // gare de Marne-la-Vallée–Chessy (RER A, TGV) // Fantasia Gardens, contrôle de sécurité, entrée des Parcs
   const FAR = 4000;                               // au-delà : « loin du site »
   const WALK = 75;                                // mètres par minute
   const DETOUR = 1.3;                             // les allées ne vont pas tout droit
@@ -77,13 +79,118 @@
     }
   }
 
-  function notify() { for (const fn of listeners) fn(); paint(); updateBar(); }
+  function notify() { for (const fn of listeners) fn(); paint(); updateBar(); suivreLand(); }
+
+  /* ---------- Le land où je suis (jour de visite) ----------
+     Le plus proche des centres de lands (moyenne de leurs attractions), dans
+     son rayon. Gardé dans carnet-land-v1 : l'en-tête du site prend
+     l'illustration du land (theme.js), et une carte « Bienvenue » s'affiche
+     la première fois de la journée, avec les détails à repérer. */
+  const LANDS = [['main-street', 'Main Street, U.S.A.', 48.87107, 2.77902, 170], ['frontierland', 'Frontierland', 48.871, 2.7756, 230], ['adventureland', 'Adventureland', 48.87273, 2.77359, 230],
+    ['fantasyland', 'Fantasyland', 48.87423, 2.77492, 240], ['discoveryland', 'Discoveryland', 48.8739, 2.77888, 200], ['world-premiere-plaza', 'World Premiere Plaza', 48.86724, 2.77889, 210],
+    ['worlds-of-pixar', 'Worlds of Pixar', 48.8673, 2.77687, 250], ['avengers-campus', 'Avengers Campus', 48.86566, 2.77929, 160], ['adventure-way', 'Adventure Way', 48.86615, 2.77663, 150],
+    ['world-of-frozen', 'World of Frozen', 48.86411, 2.77351, 180], ['disney-village', 'Disney Village', 48.86985, 2.78520, 260]];
+  function estJourVisite() { try { const st = JSON.parse(localStorage.getItem('carnet-de-parc-v1')) || {}, j = jourParis(); return (st.chosen || []).includes(j) || (!!((st.data || {})[j] & 8) && !(st.dismissed || []).includes(j)); } catch { return false; } }
+  // Tout le monde (invité compris), jour de visite ou non : être dans les Parcs suffit.
+  // La position est rafraîchie toutes les 5 min même sans changer de land, sinon
+  // l'en-tête (valable 25 min) reviendrait au ciel en restant au même endroit.
+  let landActuel, landNote = 0;
+  function noterLand(id, nom) {
+    landNote = Date.now();
+    try { localStorage.setItem('carnet-land-v1', JSON.stringify({ id, nom, t: landNote, jour: jourParis() })); } catch {}
+    window.dispatchEvent(new CustomEvent('carnet-land', { detail: { id, nom } }));
+  }
+  function suivreLand() {
+    if (!active || !position || position.accuracy > 70) return;
+    const l = LANDS.map(x => [x, metres(position, { lat: x[2], lng: x[3] })]).filter(([x, m]) => m <= x[4]).sort((a, b) => a[1] - b[1])[0]?.[0] || null;
+    const id = l ? l[0] : null;
+    if (id === landActuel && Date.now() - landNote < 5 * 60000) return;
+    const change = id !== landActuel;
+    landActuel = id;
+    noterLand(id, l?.[1] || null);
+    if (l && change) bienvenue(l);
+  }
+  async function bienvenue([id, nom]) {
+    const cle = 'carnet-bienvenue-v1', j = jourParis();
+    let vus = {}; try { vus = JSON.parse(localStorage.getItem(cle)) || {}; } catch {}
+    if (vus.jour !== j) vus = { jour: j, lands: [] };
+    if (vus.lands.includes(id)) return;
+    vus.lands.push(id); try { localStorage.setItem(cle, JSON.stringify(vus)); } catch {}
+    if (!window.encyclopedie) await new Promise(ok => { const e = document.createElement('script'); e.src = '/encyclopedie-data.js'; e.onload = e.onerror = ok; document.head.append(e); });
+    const E = window.encyclopedie, land = E?.lands.find(x => x.id === id);
+    const det = land?.details || [], v = E?.detailsVus?.() || {};
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const carte = document.createElement('aside');
+    carte.className = 'bienvenue'; carte.dataset.land = land?.nom || nom; carte.setAttribute('role', 'status');
+    carte.innerHTML = `<button type="button" class="bvX" aria-label="Fermer">✕</button><small>Bienvenue à</small><b>${esc(nom)}</b><i class="bvFrise"></i>${land?.accroche ? `<p class="bvAcc">${esc(land.accroche)}</p>` : ''}${det.length ? `<p class="bvT">🔎 À repérer autour de toi · ${det.filter(d => v[E.detailId(id, d)]).length} / ${det.length} trouvés</p><ul>${det.filter(d => !v[E.detailId(id, d)]).slice(0, 3).map(d => `<li class="${v[E.detailId(id, d)] ? 'vu' : ''}">${esc(d)}</li>`).join('')}</ul>` : ''}<a href="/encyclopedie#${esc(id)}">Tout sur ce land ›</a>`;
+    document.body.append(carte);
+    window.uaDing?.();
+    const fermer = () => { carte.classList.add('bvSort'); setTimeout(() => carte.remove(), 400); };
+    carte.querySelector('.bvX').addEventListener('click', fermer);
+    setTimeout(fermer, 30000);
+  }
+  const st2 = document.createElement('style');
+  st2.textContent = `.bienvenue{position:fixed;z-index:9991;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(440px,calc(100% - 20px));box-sizing:border-box;padding:16px 18px 12px;border-radius:6px;color:#3b2414;background:linear-gradient(#f6ead0,#ecdab4);box-shadow:0 12px 30px #000a,inset 0 0 0 1px #c9a86a,inset 0 0 0 5px #f1e3c2,inset 0 0 0 6.5px var(--land,#9b6a22);font:14px/1.5 'Jost',Arial,sans-serif;animation:bvEntre .45s ease-out}
+  .bienvenue small{display:block;text-align:center;font:600 10.5px 'Cinzel',serif;letter-spacing:.3em;text-transform:uppercase;color:#7a5a3a}
+  .bienvenue b{display:block;text-align:center;font:700 24px/1.15 'Cinzel',serif;font-family:var(--enseigne,'Cinzel'),'Cinzel',serif;font-synthesis:none;color:#4a1e18;margin:3px 0 8px}
+  .bienvenue .bvFrise{display:block;height:9px;background:var(--motif,none) left top/auto 9px repeat-x;margin:0 -4px 8px}
+  .bienvenue .bvAcc{margin:0 0 8px;text-align:center;font:italic 14px 'Lora',serif;color:#6b4a33}
+  .bienvenue .bvT{margin:6px 0 4px;font-weight:600;color:#7a5a3a;font-size:12.5px}
+  .bienvenue ul{margin:0 0 6px;padding-left:18px}.bienvenue li{margin:0 0 4px}.bienvenue li.vu{color:#8a7a62;text-decoration:line-through}
+  .bienvenue a{display:block;text-align:right;color:#7a1f24;font-weight:600;text-decoration:none}
+  .bienvenue .bvX{position:absolute;top:6px;right:8px;border:0;background:none;color:#7a5a3a;font-size:16px;cursor:pointer}
+  .bienvenue.bvSort{opacity:0;transform:translate(-50%,-20px);transition:.35s}
+  @keyframes bvEntre{from{opacity:0;transform:translate(-50%,-24px)}}`;
+  document.head.append(st2);
+
+  /* Tracé de ma journée (Journal) : un jour de visite, dans les Parcs, un
+     point au plus toutes les 20 s et seulement après 12 m parcourus, si la
+     position est précise (±40 m). Gardé sur ce téléphone seulement, jamais
+     envoyé : carnet-trace-v1 = { jour: [[lat, lng, minute de la journée]] },
+     les 20 derniers jours. Enregistré tant qu'une page du plan, des
+     restaurants ou des boutiques est ouverte. */
+  // Arrivé dans les Parcs : le serveur peut commencer les alertes d'attente (une fois par jour).
+  function signalerPresent() {
+    const j = jourParis();
+    try { if (localStorage.getItem('carnet-present-v1') === j) return; localStorage.setItem('carnet-present-v1', j); } catch { return; }
+    fetch('/api/push/present', { method: 'POST' }).catch(() => { try { localStorage.removeItem('carnet-present-v1'); } catch {} });
+  }
+  const heureParis = () => { const [h, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number); return h * 60 + m; };
+  function signalerGare() {
+    const j = jourParis();
+    try { if (localStorage.getItem('carnet-gare-v1') === j) return; localStorage.setItem('carnet-gare-v1', j); } catch { return; }
+    fetch('/api/push/present?gare=1', { method: 'POST' }).catch(() => { try { localStorage.removeItem('carnet-gare-v1'); } catch {} });
+  }
+  const TRACE = 'carnet-trace-v1';
+  let traceDernier = null;
+  function enregistrer(p) {
+    if (p.accuracy > 200 || metres(p, SITE) > 1500 || !estJourVisite()) return;
+    // Arrivé : à l'esplanade (Fantasia Gardens, contrôle de sécurité) ou déjà dans les Parcs.
+    if (metres(p, ESPLANADE) <= 350 || metres(p, SITE) <= 900) signalerPresent();
+    // À la gare de Chessy l'après-midi : le retour commence, fin des alertes d'attente.
+    if (metres(p, GARE) <= 120 && heureParis() >= 14 * 60) signalerGare();
+    if (p.accuracy > 40) return;
+    const now = Date.now();
+    if (traceDernier && (now - traceDernier.t < 20000 || metres(p, traceDernier) < 12)) return;
+    traceDernier = { lat: p.lat, lng: p.lng, t: now };
+    try {
+      const tout = JSON.parse(localStorage.getItem(TRACE)) || {}, j = jourParis();
+      const l = tout[j] ||= [];
+      if (l.length >= 3000) return;
+      const [hh, mm] = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number);
+      l.push([+p.lat.toFixed(5), +p.lng.toFixed(5), hh * 60 + mm]);
+      const jours = Object.keys(tout).sort();
+      while (jours.length > 20) delete tout[jours.shift()];
+      localStorage.setItem(TRACE, JSON.stringify(tout));
+    } catch {}
+  }
 
   function start() {
+    if (watchId != null) return; // déjà en route (bouton 📍 de l'en-tête et démarrage automatique)
     if (!('geolocation' in navigator)) { error = 'Ton navigateur ne donne pas accès à la position.'; active = false; return notify(); }
     active = true; error = '';
     watchId = navigator.geolocation.watchPosition(
-      p => { position = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }; error = ''; notify(); },
+      p => { position = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }; error = ''; enregistrer(position); notify(); },
       e => {
         error = e.code === e.PERMISSION_DENIED
           ? 'Position refusée : autorise-la pour ce site dans les réglages du navigateur.'
@@ -100,6 +207,8 @@
     if (watchId != null) navigator.geolocation.clearWatch(watchId);
     watchId = null; active = false; position = null;
     if (!keepError) error = '';
+    // Arrêté : l'en-tête reprend son ciel.
+    if (landActuel !== undefined) { landActuel = undefined; noterLand(null, null); }
     notify();
   }
 
